@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pizarra de Combat Patrol · v2.4</title>
+<title>Pizarra de Combat Patrol · v2.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -330,7 +330,7 @@ const ROLES={
 /* ======================= REGLAS (Combat Patrol 10.ª edición, PDF del jugador) ======================= */
 const FAC={
 nec:{id:'nec',fname:'Necrones',name:"Amonhotekh's Guard",col:'#47e07c',alt:'#7fd9ff',box:'Overlord · 10 Warriors · 3 Skorpekh · 3 Scarabs · Doomstalker',
- glyph:'<polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="none" stroke="currentColor" stroke-width="3.2"/><polygon points="24,11 32,24 24,37 16,24" fill="currentColor"/><circle cx="24" cy="24" r="3.2" fill="#0e1211"/>',
+ glyph:'<polygon points="15,4 33,4 42,14 42,34 33,44 15,44 6,34 6,14" fill="none" stroke="currentColor" stroke-width="2.5"/><polygon points="24,8.5 30.5,15 24,21.5 17.5,15" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="15" r="2.2" fill="currentColor"/><path d="M12.5 24.5 L20 24.5 M28 24.5 L35.5 24.5 M24 21.5 L24 39.5 M18.5 33 L24 39.5 L29.5 33" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
  opts:[{id:'attach',def:true,l:'<b>El Overlord se une a los Necron Warriors</b> (Leader): se mueven como una sola unidad y los ataques enemigos van primero a los Warriors.'}],
  guide:{command:['<b>Reanimation Protocols</b> (final de la fase): cada unidad Necrona dañada o con bajas reanima D3 heridas; usa los botones de abajo.']},
  rules:[
@@ -362,7 +362,7 @@ nec:{id:'nec',fname:'Necrones',name:"Amonhotekh's Guard",col:'#47e07c',alt:'#7fd
    ab:[{n:'Dañado: 1-4 heridas',t:'Con 4 heridas o menos, resta 1 a sus tiradas para impactar.'},{n:'Deadly Demise D3',t:'Cuando muere, tira 1D6: con 6, cada unidad a 6" o menos sufre D3 heridas mortales.'}]}
  ]},
 tau:{id:'tau',fname:"Imperio T'au",name:'Sudden Dawn Cadre',col:'#f2a43c',alt:'#d79bff',box:'Cloudspear · 10 Breachers · 10 Pathfinders · Devilfish',transport:'fish',
- glyph:'<path d="M7 33 L24 17 L41 33" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 24 L24 14 L35 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/><circle cx="24" cy="39" r="3.4" fill="currentColor"/>',
+ glyph:'<path d="M20.2 5.4 A19 19 0 0 0 20.2 42.6 M27.8 5.4 A19 19 0 0 1 27.8 42.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M13 23.5 A11 11 0 0 1 35 23.5" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/><circle cx="24" cy="28.5" r="5.3" fill="currentColor"/><line x1="24" y1="6" x2="24" y2="12.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
  opts:[{id:'split',def:false,l:'<b>Dividir el Pathfinder Team</b> en dos unidades de 5 (Patrol Squads): una con el Shas\'ui y otra con los rail rifles.'}],
  guide:{shooting:['<b>For the Greater Good:</b> al elegir una unidad para disparar, puedes elegir otra como Observadora y un enemigo visible para las dos como Avistado: la Guiada tiene <b>+1 HP</b> contra él (e ignora cobertura si la Observadora es Markerlight) pero <b>−1 HP</b> contra cualquier otro. Se elige dentro de la ventana de disparo.']},
  rules:[
@@ -442,7 +442,7 @@ const MIS={
 };
 
 /* ======================= AYUDAS & PREFERENCIAS UI ======================= */
-const VER='v2.4';
+const VER='v2.5';
 const KEY='cp-field-slate-10e-v2';
 const PREF_KEY='cp-field-slate-ui-prefs';
 const SIDES=['p1','p2'];
