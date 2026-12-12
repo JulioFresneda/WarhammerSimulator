@@ -1,0 +1,11 @@
+# Versión antigua de escritorio en Python (no necesaria para la pizarra HTML)
+src/
+tests/
+main.py
+run.bat
+README_python.md
+pizarra-combat-patrol.html
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
