@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pizarra de Combat Patrol · v2.3</title>
+<title>Pizarra de Combat Patrol · v2.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -219,6 +219,11 @@ details[open]>summary{margin-bottom:6px}
 .objpill{min-height:32px;padding:4px 9px;border-radius:8px;font-size:.82rem;background:var(--bg2);border:1px solid var(--ln);color:var(--ink)}
 .objpill.sel{border-color:#fff;box-shadow:0 0 0 1px #fff}
 .objpill .dot{width:8px;height:8px;border-radius:99px;display:inline-block;flex:none}
+.ricon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:99px;background:var(--bg2);border:1.5px solid currentColor;vertical-align:middle;margin-right:6px;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}
+.leg-it{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:var(--bg2);border:1px solid var(--ln);font-size:.8rem;line-height:1.2}
+.leg-it b{display:block;font-family:"Chakra Petch",Inter,sans-serif;font-size:.84rem;color:var(--ink)}
+.leg-it span{color:var(--mu);font-size:.75rem}
 
 /* EMBLEMS & SETUP */
 .emb{display:inline-block;vertical-align:middle;flex:none;border-radius:9px;object-fit:cover}
@@ -298,6 +303,30 @@ details[open]>summary{margin-bottom:6px}
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 {
+/* ======================= ROLES TÁCTICOS (ICONOGRAFÍA SEMÁNTICA) ======================= */
+const ROLES={
+ leader:{n:'Líder / Mando',d:'Señor de la Guerra o Personaje',
+  g:'<path d="M-6.8 4.8 L-7.8 -3.2 L-2.8 0.8 L0 -6.4 L2.8 0.8 L7.8 -3.2 L6.8 4.8 Z" fill="currentColor"/><rect x="-6.8" y="6.1" width="13.6" height="1.9" rx="0.9" fill="currentColor"/>'},
+ suit_leader:{n:'Comandante Battlesuit',d:'Líder blindado con propulsores',
+  g:'<path d="M0 -8.4 L2.3 -4.2 L8.4 -1.8 L5 2.4 L6.8 7.2 L0 4.6 L-6.8 7.2 L-5 2.4 L-8.4 -1.8 L-2.3 -4.2 Z" fill="currentColor"/><circle cx="0" cy="-0.4" r="2.1" fill="#090e0c"/>'},
+ line:{n:'Infantería de línea',d:'Fuego sostenido / control de objetivo',
+  g:'<path d="M-6.4 3.4 L0 -5.8 L6.4 3.4 L3.9 5.3 L0 -0.8 L-3.9 5.3 Z" fill="currentColor"/><rect x="-5.2" y="5.8" width="10.4" height="2.2" rx="1" fill="currentColor"/>'},
+ assault:{n:'Asalto / Corto alcance',d:'Choque rápido o fuego a quemarropa',
+  g:'<path d="M-6.4 0.8 L0 -7.2 L6.4 0.8 L3.9 2.6 L0 -2.6 L-3.9 2.6 Z M-6.4 6.6 L0 -1.4 L6.4 6.6 L3.9 8.4 L0 3.2 L-3.9 8.4 Z" fill="currentColor"/>'},
+ heavy_wpn:{n:'Arma pesada / Precisión',d:'Fuego antitanque o largo alcance',
+  g:'<circle cx="0" cy="0" r="5.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 -8.8 V-3.8 M0 3.8 V8.8 M-8.8 0 H-3.8 M3.8 0 H8.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="0" r="1.7" fill="currentColor"/>'},
+ recon:{n:'Explorador / Observador',d:'Scouts, Markerlight o líder de escuadra',
+  g:'<path d="M-8.4 1.2 Q0 -6 8.4 1.2 Q0 8.4 -8.4 1.2 Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="0" cy="1.2" r="2.6" fill="currentColor"/><path d="M-4.4 -5.4 Q0 -8.8 4.4 -5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'},
+ melee:{n:'Melé pesado / Élite',d:'Especialista en combate cuerpo a cuerpo',
+  g:'<path d="M-6.4 -7.6 L-2.4 -7 L6.8 4.2 L4.8 6.6 L-6.4 -4.4 Z M6.4 -7.6 L2.4 -7 L-6.8 4.2 L-4.8 6.6 L6.4 -4.4 Z" fill="currentColor"/><path d="M-7 5.2 L-3.4 8.2 M7 5.2 L3.4 8.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+ fast_swarm:{n:'Ataque rápido / Enjambre',d:'Unidad ligera veloz o voladora',
+  g:'<path d="M0 -8.2 L3.3 -2.2 L0 -3.9 L-3.3 -2.2 Z M-5.2 0.4 L-1.8 6.6 L-5.2 4.8 L-8.6 6.6 Z M5.2 0.4 L8.6 6.6 L5.2 4.8 L1.8 6.6 Z" fill="currentColor"/>'},
+ walker:{n:'Andador / Apoyo pesado',d:'Vehículo andador y artillería pesada',
+  g:'<path d="M0 -8.6 V-2.6 M-7.4 7 L-2.8 1.6 M7.4 7 L2.8 1.6 M0 8.6 V3.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="0" cy="0" r="4.3" fill="currentColor"/><circle cx="0" cy="0" r="1.6" fill="#090e0c"/>'},
+ transport:{n:'Transporte blindado',d:'Deslizador con capacidad de tropas',
+  g:'<path d="M0 -8.2 C4.2 -8.2 6.6 -4.5 6.8 1.5 L8.2 6.8 L3.6 5.4 L3.6 7.8 L-3.6 7.8 L-3.6 5.4 L-8.2 6.8 L-6.8 1.5 C-6.6 -4.5 -4.2 -8.2 0 -8.2 Z" fill="currentColor"/><rect x="-2.4" y="-2.2" width="4.8" height="4.8" rx="1" fill="#090e0c"/>'}
+};
+
 /* ======================= REGLAS (Combat Patrol 10.ª edición, PDF del jugador) ======================= */
 const FAC={
 nec:{id:'nec',fname:'Necrones',name:"Amonhotekh's Guard",col:'#47e07c',alt:'#7fd9ff',box:'Overlord · 10 Warriors · 3 Skorpekh · 3 Scarabs · Doomstalker',
@@ -311,24 +340,24 @@ nec:{id:'nec',fname:'Necrones',name:"Amonhotekh's Guard",col:'#47e07c',alt:'#7fd
  sec:[{id:'reclaim',n:'Reclaim and Dominate',def:1,t:'Al final de tu turno, ganas 4 PV si una o más unidades Necronas (no acobardadas) están totalmente dentro de la zona de despliegue de tu rival.'},
       {id:'treasures',n:'Treasures of Aeons',t:'Al empezar la primera ronda, elige un marcador de objetivo en tierra de nadie. Ganas 3 PV cada vez que una miniatura Necrona destruye una unidad enemiga que empezó la fase al alcance de ese objetivo o del objetivo de tu zona de despliegue (si lo hay).'}],
  units:[
-  {id:'overlord',n:'Overlord Amonhotekh',M:5,T:5,Sv:2,Inv:4,Ld:4,OC:1,kw:'Infantería, Personaje, Noble, Overlord, Amonhotekh',inf:1,ch:1,rp:1,dmgRed:1,
-   g:[{n:'Overlord',c:1,W:6}],
+  {id:'overlord',role:'leader',n:'Overlord Amonhotekh',M:5,T:5,Sv:2,Inv:4,Ld:4,OC:1,kw:'Infantería, Personaje, Noble, Overlord, Amonhotekh',inf:1,ch:1,rp:1,dmgRed:1,
+   g:[{n:'Overlord',c:1,W:6,role:'leader'}],
    w:[{n:'Tachyon arrow',r:72,A:1,BS:2,S:16,AP:-5,D:'D6+2',k:{one:1},g:[0]},{n:"Overlord's blade",r:0,A:4,BS:2,S:8,AP:-3,D:2,k:{dev:1},g:[0]}],
    ab:[{n:'Leader',t:'Puede unirse a los Necron Warriors. Mientras haya Warriors vivos, los ataques enemigos se asignan a los Warriors.'},{n:'Implacable Resilience',t:'Cada vez que se le asigna un ataque, resta 1 al Daño de ese ataque (mínimo 1).'}]},
-  {id:'warriors',n:'Necron Warriors',M:5,T:4,Sv:4,Ld:7,OC:2,kw:'Infantería, Línea de batalla, Necron Warriors',inf:1,rp:1,bl:1,loss:[0,1],
-   g:[{n:'Gauss flayer',c:5,W:1},{n:'Gauss reaper',c:5,W:1}],
+  {id:'warriors',role:'line',n:'Necron Warriors',M:5,T:4,Sv:4,Ld:7,OC:2,kw:'Infantería, Línea de batalla, Necron Warriors',inf:1,rp:1,bl:1,loss:[0,1],
+   g:[{n:'Gauss flayer',c:5,W:1,role:'line'},{n:'Gauss reaper',c:5,W:1,role:'assault'}],
    w:[{n:'Gauss flayer',r:24,A:1,BS:4,S:4,AP:0,D:1,k:{lethal:1,rf:1},g:[0]},{n:'Gauss reaper',r:12,A:2,BS:4,S:5,AP:-1,D:1,k:{lethal:1},g:[1]},{n:'Close combat weapon',r:0,A:1,BS:4,S:4,AP:0,D:1,k:{},g:[0,1]}],
    ab:[]},
-  {id:'skorpekh',n:'Skorpekh Destroyers',M:7,T:6,Sv:3,Ld:7,OC:2,kw:'Infantería, Skorpekh Destroyers',inf:1,rp:1,loss:[1,0],
-   g:[{n:'Con Plasmacyte',c:1,W:3},{n:'Destroyer',c:2,W:3}],
+  {id:'skorpekh',role:'melee',n:'Skorpekh Destroyers',M:7,T:6,Sv:3,Ld:7,OC:2,kw:'Infantería, Skorpekh Destroyers',inf:1,rp:1,loss:[1,0],
+   g:[{n:'Con Plasmacyte',c:1,W:3,role:'melee',plas:1},{n:'Destroyer',c:2,W:3,role:'melee'}],
    w:[{n:'Skorpekh hyperphase weapons',r:0,A:4,BS:3,S:7,AP:-2,D:2,k:{},g:[0,1]}],
    ab:[{n:'Plasmacyte',t:'Una vez por batalla, al elegir la unidad para combatir: hasta el final de la fase sus armas cuerpo a cuerpo tienen [HERIDAS DEVASTADORAS].'}]},
-  {id:'scarabs',n:'Canoptek Scarab Swarms',M:9,T:2,Sv:6,Ld:8,OC:0,kw:'Enjambre, Vuela, Canoptek, Scarab Swarms',rp:1,dd:1,
-   g:[{n:'Enjambre',c:3,W:4}],
+  {id:'scarabs',role:'fast_swarm',n:'Canoptek Scarab Swarms',M:9,T:2,Sv:6,Ld:8,OC:0,kw:'Enjambre, Vuela, Canoptek, Scarab Swarms',rp:1,dd:1,
+   g:[{n:'Enjambre',c:3,W:4,role:'fast_swarm'}],
    w:[{n:'Feeder mandibles',r:0,A:6,BS:5,S:2,AP:0,D:1,k:{lethal:1},g:[0]}],
    ab:[{n:'Deadly Demise 1',t:'Cuando muere una miniatura, tira 1D6: con 6, cada unidad a 6" o menos sufre 1 herida mortal.'}]},
-  {id:'doom',n:'Canoptek Doomstalker',M:7,T:8,Sv:3,Inv:4,Ld:8,OC:4,kw:'Vehículo, Andador, Canoptek, Doomstalker',veh:1,rp:1,dd:'D3',dmg:4,
-   g:[{n:'Doomstalker',c:1,W:12}],
+  {id:'doom',role:'walker',n:'Canoptek Doomstalker',M:7,T:8,Sv:3,Inv:4,Ld:8,OC:4,kw:'Vehículo, Andador, Canoptek, Doomstalker',veh:1,rp:1,dd:'D3',dmg:4,
+   g:[{n:'Doomstalker',c:1,W:12,role:'walker'}],
    w:[{n:'Doomsday blaster',r:48,A:'D6+1',BS:4,S:14,AP:-3,D:3,k:{heavy:1,blast:1},g:[0]},{n:'Twin gauss flayer',r:24,A:1,BS:4,S:4,AP:0,D:1,k:{rf:1,twin:1,lethal:1},g:[0]},{n:'Doomstalker limbs',r:0,A:3,BS:4,S:6,AP:0,D:1,k:{},g:[0]}],
    ab:[{n:'Dañado: 1-4 heridas',t:'Con 4 heridas o menos, resta 1 a sus tiradas para impactar.'},{n:'Deadly Demise D3',t:'Cuando muere, tira 1D6: con 6, cada unidad a 6" o menos sufre D3 heridas mortales.'}]}
  ]},
@@ -343,28 +372,28 @@ tau:{id:'tau',fname:"Imperio T'au",name:'Sudden Dawn Cadre',col:'#f2a43c',alt:'#
  sec:[{id:'surprise',n:'Surprise Attack',def:1,t:'Rondas 1 y 2: al final de tu turno, 4 PV por cada objetivo de tierra de nadie que controles. Rondas 3, 4 y 5: al final de tu turno, 2 PV por cada uno.'},
       {id:'edict',n:'Ethereal Edict',t:'Al empezar la primera ronda, tu rival elige una unidad de su ejército. Al final de la batalla ganas 12 PV si esa unidad está destruida.'}],
  units:[
-  {id:'cloud',n:'Commander Cloudspear',M:8,T:5,Sv:2,Ld:7,OC:2,kw:'Vehículo, Andador, Vuela, Personaje, Battlesuit',veh:1,ch:1,wss:1,ds:1,dsuit:1,
-   g:[{n:'Comandante',c:1,W:8}],
+  {id:'cloud',role:'suit_leader',n:'Commander Cloudspear',M:8,T:5,Sv:2,Ld:7,OC:2,kw:'Vehículo, Andador, Vuela, Personaje, Battlesuit',veh:1,ch:1,wss:1,ds:1,dsuit:1,
+   g:[{n:'Comandante',c:1,W:8,role:'suit_leader'}],
    w:[{n:'Airbursting frag. projector',r:24,A:'D6',BS:3,S:3,AP:0,D:1,k:{blast:1,indirect:1},g:[0]},{n:'Plasma rifle',r:24,A:1,BS:3,S:8,AP:-3,D:3,k:{},g:[0]},{n:'Battlesuit fists',r:0,A:3,BS:4,S:5,AP:0,D:1,k:{},g:[0]}],
    ab:[{n:'Deep Strike',t:'Puede empezar en reserva y llegar en el paso de Refuerzos de tu fase de Movimiento a más de 9" de cualquier enemigo.'},{n:'Shield Drone ×2',t:'Cada uno suma 1 a sus Heridas (6 + 2 = 8).'},{n:'Weapon Support System',t:'En sus ataques a distancia puede ignorar cualquier modificador a la tirada para impactar (esta app ignora solo los negativos).'}]},
-  {id:'breach',n:'Breacher Team',M:6,T:3,Sv:4,Ld:7,OC:2,kw:'Infantería, Línea de batalla, Markerlight, Fire Warrior',inf:1,ml:1,bl:1,
-   g:[{n:'Breacher',c:10,W:1}],
+  {id:'breach',role:'assault',n:'Breacher Team',M:6,T:3,Sv:4,Ld:7,OC:2,kw:'Infantería, Línea de batalla, Markerlight, Fire Warrior',inf:1,ml:1,bl:1,
+   g:[{n:'Breacher',c:10,W:1,role:'assault'}],
    w:[{n:'Pulse blaster',r:10,A:2,BS:3,S:6,AP:-1,D:1,k:{assault:1},g:[0]},{n:'Pulse pistol',r:12,A:1,BS:4,S:5,AP:0,D:1,k:{pistol:1},g:[0]},{n:'Close combat weapon',r:0,A:1,BS:5,S:3,AP:0,D:1,k:{},g:[0]}],
    ab:[{n:'Breach and Clear',t:'Sus ataques a distancia contra una unidad enemiga que esté al alcance de un marcador de objetivo pueden repetir la tirada para herir.'}]},
-  {id:'path',splittable:1,n:'Pathfinder Team',M:7,T:3,Sv:4,Ld:7,OC:1,kw:'Infantería, Markerlight',inf:1,ml:1,grav:1,scout:7,loss:[2,1,0],
-   g:[{n:"Shas'ui",c:1,W:1},{n:'Rail rifle',c:3,W:1},{n:'Pulse carbine',c:6,W:1}],
+  {id:'path',splittable:1,role:'recon',n:'Pathfinder Team',M:7,T:3,Sv:4,Ld:7,OC:1,kw:'Infantería, Markerlight',inf:1,ml:1,grav:1,scout:7,loss:[2,1,0],
+   g:[{n:"Shas'ui",c:1,W:1,role:'recon'},{n:'Rail rifle',c:3,W:1,role:'heavy_wpn'},{n:'Pulse carbine',c:6,W:1,role:'line'}],
    w:[{n:'Pulse carbine',r:20,A:2,BS:4,S:5,AP:0,D:1,k:{},g:[0,2]},{n:'Rail rifle',r:30,A:1,BS:5,S:10,AP:-4,D:3,k:{dev:1,heavy:1},g:[1]},{n:'Pulse pistol',r:12,A:1,BS:4,S:5,AP:0,D:1,k:{pistol:1},g:[0,1,2]},{n:'Close combat weapon',r:0,A:1,BS:5,S:3,AP:0,D:1,k:{},g:[0,1,2]}],
    ab:[{n:'Scouts 7"',t:'Antes de la batalla puede hacer un movimiento de hasta 7", acabando a más de 9" de cualquier enemigo.'},{n:'Grav-inhibitor Drone',t:'Cuando una unidad enemiga elige a esta unidad como objetivo de carga, resta 2 a la tirada de carga.'},{n:'Patrol Squads',t:'Puede dividirse antes de la batalla en dos unidades de 5: una con el Shas\'ui y otra con los rail rifles.'}]},
-  {id:'pathA',alt:1,n:"Pathfinders (Shas'ui)",M:7,T:3,Sv:4,Ld:7,OC:1,kw:'Infantería, Markerlight',inf:1,ml:1,grav:1,scout:7,loss:[1,0],
-   g:[{n:"Shas'ui",c:1,W:1},{n:'Pulse carbine',c:4,W:1}],
+  {id:'pathA',alt:1,role:'recon',n:"Pathfinders (Shas'ui)",M:7,T:3,Sv:4,Ld:7,OC:1,kw:'Infantería, Markerlight',inf:1,ml:1,grav:1,scout:7,loss:[1,0],
+   g:[{n:"Shas'ui",c:1,W:1,role:'recon'},{n:'Pulse carbine',c:4,W:1,role:'line'}],
    w:[{n:'Pulse carbine',r:20,A:2,BS:4,S:5,AP:0,D:1,k:{},g:[0,1]},{n:'Pulse pistol',r:12,A:1,BS:4,S:5,AP:0,D:1,k:{pistol:1},g:[0,1]},{n:'Close combat weapon',r:0,A:1,BS:5,S:3,AP:0,D:1,k:{},g:[0,1]}],
    ab:[{n:'Scouts 7"',t:'Movimiento previo de hasta 7", acabando a más de 9" del enemigo.'},{n:'Grav-inhibitor Drone',t:'−2 a la tirada de carga de quien cargue contra esta unidad.'}]},
-  {id:'pathB',alt:1,n:'Pathfinders (rail rifles)',M:7,T:3,Sv:4,Ld:7,OC:1,kw:'Infantería, Markerlight',inf:1,ml:1,scout:7,loss:[1,0],
-   g:[{n:'Rail rifle',c:3,W:1},{n:'Pulse carbine',c:2,W:1}],
+  {id:'pathB',alt:1,role:'heavy_wpn',n:'Pathfinders (rail rifles)',M:7,T:3,Sv:4,Ld:7,OC:1,kw:'Infantería, Markerlight',inf:1,ml:1,scout:7,loss:[1,0],
+   g:[{n:'Rail rifle',c:3,W:1,role:'heavy_wpn'},{n:'Pulse carbine',c:2,W:1,role:'line'}],
    w:[{n:'Rail rifle',r:30,A:1,BS:5,S:10,AP:-4,D:3,k:{dev:1,heavy:1},g:[0]},{n:'Pulse carbine',r:20,A:2,BS:4,S:5,AP:0,D:1,k:{},g:[1]},{n:'Pulse pistol',r:12,A:1,BS:4,S:5,AP:0,D:1,k:{pistol:1},g:[0,1]},{n:'Close combat weapon',r:0,A:1,BS:5,S:3,AP:0,D:1,k:{},g:[0,1]}],
    ab:[{n:'Scouts 7"',t:'Movimiento previo de hasta 7", acabando a más de 9" del enemigo.'}]},
-  {id:'fish',n:'Devilfish',M:12,T:9,Sv:3,Ld:7,OC:2,kw:'Vehículo, Vuela, Transporte, Transporte asignado',veh:1,trans:1,dd:'D3',
-   g:[{n:'Devilfish',c:1,W:13}],
+  {id:'fish',role:'transport',n:'Devilfish',M:12,T:9,Sv:3,Ld:7,OC:2,kw:'Vehículo, Vuela, Transporte, Transporte asignado',veh:1,trans:1,dd:'D3',
+   g:[{n:'Devilfish',c:1,W:13,role:'transport'}],
    w:[{n:'Accelerator burst cannon',r:18,A:4,BS:4,S:6,AP:-1,D:1,k:{},g:[0]},{n:'2× twin pulse carbine',r:20,A:4,BS:4,S:5,AP:0,D:1,k:{assault:1,twin:1},g:[0]},{n:'Armoured hull',r:0,A:3,BS:5,S:6,AP:0,D:1,k:{},g:[0]}],
    ab:[{n:'Transporte 12',t:'Lleva 12 miniaturas de Infantería T\'au (un equipo de 10). No Battlesuits.'},{n:'Deadly Demise D3',t:'Cuando muere, tira 1D6: con 6, cada unidad a 6" o menos sufre D3 heridas mortales.'}]}
  ]}};
@@ -413,7 +442,7 @@ const MIS={
 };
 
 /* ======================= AYUDAS & PREFERENCIAS UI ======================= */
-const VER='v2.3';
+const VER='v2.4';
 const KEY='cp-field-slate-10e-v2';
 const PREF_KEY='cp-field-slate-ui-prefs';
 const SIDES=['p1','p2'];
@@ -490,6 +519,9 @@ const ukey=(side,id)=>side+':'+id;
 function emblem(side,size,facId,img){const f=FAC[facId||fac(side)];const im=img!==undefined?img:(S?S.img&&S.img[side]:SU.img[side]);const col=side?sideCol(side):f.col;
  if(im)return `<img src="${esc(im)}" alt="" class="emb" style="width:${size}px;height:${size}px">`;
  return `<svg class="emb" viewBox="0 0 48 48" width="${size}" height="${size}" style="color:${col}" aria-hidden="true">${f.glyph}</svg>`;}
+function modelRole(U,m){const D=def(U);const g=m!=null&&D.g[m.g];return (g&&g.role)||D.role||'line';}
+function roleBadge(roleId,col,size=15){const R=ROLES[roleId]||ROLES.line;
+ return `<span class="ricon" style="color:${col}" title="${R.n}: ${R.d}"><svg viewBox="-10 -10 20 20" width="${size}" height="${size}" aria-hidden="true">${R.g}</svg></span>`;}
 
 /* Leader: Overlord unido a los Warriors */
 function partner(U){if(!S.opt[U.side]||!S.opt[U.side].attach)return null;return U.id==='overlord'?uu(U.side,'warriors'):U.id==='warriors'?uu(U.side,'overlord'):null;}
@@ -707,7 +739,7 @@ function unitHead(U,withLoc){const D=def(U),a=alive(U),ch=[];
  if(S.reso&&S.reso[other(U.side)]===U.key)ch.push('<span class="chip gold">Resonant Focus</span>');
  if(mapOn()&&onTable(U)){if(engaged(U))ch.push('<span class="chip red">Trabada</span>');if(D.inf&&allInTer(U))ch.push('<span class="chip blue">En escenografía</span>');}
  const loc=withLoc&&mapOn()&&onTable(U)?`<button class="xs ${S.view.sel===U.key?'on':''}" data-act="focus-u" data-k="${U.key}" title="Seleccionar esta unidad en el mapa">Mapa</button>`:'';
- return `<div class="urow-head"><div><b class="${U.side}-c">${uname(U)}</b> <span class="mu small">${a.length}/${U.models.length} min.</span><div>${ch.join('')}</div></div>${loc}</div>`;}
+ return `<div class="urow-head"><div>${roleBadge(D.role||'line',sideCol(U.side))}<b class="${U.side}-c">${uname(U)}</b> <span class="mu small">${a.length}/${U.models.length} min.</span><div>${ch.join('')}</div></div>${loc}</div>`;}
 function stratPanel(){
  const a=active(),p=phase(),out=[];
  for(const s of [a,other(a)]){
@@ -1392,17 +1424,90 @@ function drawLayer(){
   if(ld>=.4&&v.sel===U.key)o.push(`<text x="${lx}" y="${ly-.3}" font-size=".75" font-weight="700" text-anchor="middle" fill="#eef5f1" stroke="#0a0f0d" stroke-width=".18" paint-order="stroke" pointer-events="none">${f1(ld)}"</text>`);}
  for(const U of units()){if(!onTable(U))continue;const col=sideCol(U.side),sel=v.sel===U.key,tok=v.mode==='play'?'tok':'',pts=[];
   U.models.forEach((m,i)=>{if(m.w<=0||m.x==null)return;const s=shape(U,m),[x,y]=P(s.x,s.y),[ex,ey]=ext(s);pts.push([x,y-ey]);
-   const st=U.f.shock?'#ff6357':sel?'#ffffff':'#090e0c',sw=sel||U.f.shock?.18:.09,op=m.w<maxW(U,m)?.66:.95;
-   if(s.r!==undefined)o.push(`<circle class="${tok}" data-u="${U.key}" data-m="${i}" cx="${x}" cy="${y}" r="${s.r}" fill="${col}" fill-opacity="${op}" stroke="${st}" stroke-width="${sw}"/>`);
-   else o.push(`<rect class="${tok}" data-u="${U.key}" data-m="${i}" x="${x-s.w/2}" y="${y-s.h/2}" width="${s.w}" height="${s.h}" rx="1.4" fill="${col}" fill-opacity="${op}" stroke="${st}" stroke-width="${sw}"/>`);
-   if(maxW(U,m)>1&&ex>=.75)o.push(`<text x="${x}" y="${y+.32}" font-size=".88" font-weight="700" text-anchor="middle" fill="#090e0c" pointer-events="none">${m.w}</text>`);});
-  if(pts.length){const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,ty=Math.min(...pts.map(p=>p[1]))-.38;
+   o.push(drawModelToken(U,m,i,x,y,s,col,sel,tok));});
+  if(pts.length){const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,ty=Math.min(...pts.map(p=>p[1]))-.42;
    o.push(`<text x="${cx}" y="${ty}" font-size=".88" font-weight="700" text-anchor="middle" fill="${sel?'#fff':col}" stroke="#090e0c" stroke-width=".22" paint-order="stroke" pointer-events="none">${BASE[U.id].ab}</text>`);}}
  if(v.meas){const [a,b]=P(v.meas.a.x,v.meas.a.y),[c,dd]=P(v.meas.b.x,v.meas.b.y);const dist=Math.hypot(v.meas.b.x-v.meas.a.x,v.meas.b.y-v.meas.a.y);
   o.push(`<line x1="${a}" y1="${b}" x2="${c}" y2="${dd}" stroke="#7ec8ff" stroke-width=".14"/><circle cx="${a}" cy="${b}" r=".22" fill="#7ec8ff"/><circle cx="${c}" cy="${dd}" r=".22" fill="#7ec8ff"/>`
    +`<text x="${(a+c)/2}" y="${(b+dd)/2-.45}" font-size="1.15" font-weight="700" text-anchor="middle" fill="#7ec8ff" stroke="#090e0c" stroke-width=".22" paint-order="stroke">${f1(dist)}"</text>`);}
  o.push(ambLayer());
  return o.join('');}
+function drawModelToken(U,m,i,x,y,s,col,sel,tok){
+ const D=def(U),mw=maxW(U,m),role=modelRole(U,m),R=ROLES[role]||ROLES.line;
+ const st=U.f.shock?'#ff6357':sel?'#ffffff':col;
+ const hpFrac=m.w/mw;
+ const hpCol=(D.dmg&&m.w<=D.dmg)?'#ff6357':hpFrac<1?'#ffd452':col;
+ const out=[];
+ if(s.r!==undefined){
+  const r=s.r,isLead=role==='leader'||role==='suit_leader';
+  // Peana real: fondo oscuro táctico + tinte de facción + borde nítido
+  out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#0a100e" pointer-events="none"/>`);
+  out.push(`<circle cx="${x}" cy="${y}" r="${r*.9}" fill="${col}" fill-opacity="${sel?.28:.18}" pointer-events="none"/>`);
+  // Doble halo interior para Líderes / Comandantes
+  if(isLead)out.push(`<circle cx="${x}" cy="${y}" r="${r*.78}" fill="none" stroke="#ffd452" stroke-opacity=".75" stroke-width="${Math.max(.06,r*.07)}" stroke-dasharray=".22 .14" pointer-events="none"/>`);
+  // Borde exterior de la peana (y arco de vida en multi-herida)
+  if(mw>1){
+   const rr=r-.06,circ=2*Math.PI*rr;
+   out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#1e2a25" stroke-width="${Math.max(.12,r*.12)}" pointer-events="none"/>`);
+   out.push(`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${U.f.shock?'#ff6357':sel?'#ffffff':hpCol}" stroke-width="${Math.max(.12,r*.11)}" stroke-dasharray="${(circ*hpFrac).toFixed(3)} ${circ.toFixed(3)}" transform="rotate(-90 ${x} ${y})" pointer-events="none"/>`);
+  }else{
+   out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${st}" stroke-width="${sel||U.f.shock?.16:.1}" pointer-events="none"/>`);
+  }
+  // Insignia táctica semántica centrada dentro de la peana
+  const sc=r/13.2;
+  out.push(`<g transform="translate(${x} ${y}) scale(${sc.toFixed(4)})" style="color:${sel?'#ffffff':col}" pointer-events="none">${R.g}</g>`);
+  // Orbe Plasmacyte si aún no se ha usado
+  if(D.g[m.g]&&D.g[m.g].plas&&!U.f.plasma){
+   out.push(`<circle cx="${x+r*.62}" cy="${y-r*.62}" r="${Math.max(.18,r*.2)}" fill="#7ec8ff" stroke="#080c0a" stroke-width=".07" pointer-events="none"/>`);
+  }
+  // Mini-pill de heridas en esquina inferior derecha (sin tapar el icono)
+  if(mw>1){
+   const bx=x+r*.68,by=y+r*.68,br=Math.max(.34,Math.min(.52,r*.36));
+   out.push(`<circle cx="${bx}" cy="${by}" r="${br}" fill="#0a100e" stroke="${hpCol}" stroke-width=".09" pointer-events="none"/>`
+    +`<text x="${bx}" y="${by+br*.36}" font-size="${(br*1.18).toFixed(2)}" font-weight="700" text-anchor="middle" fill="${hpFrac<1?hpCol:'#eef5f1'}" pointer-events="none">${m.w}</text>`);
+  }
+  // Hitbox interactivo transparente encima de toda la peana
+  out.push(`<circle class="${tok}" data-u="${U.key}" data-m="${i}" cx="${x}" cy="${y}" r="${r}" fill="transparent"/>`);
+ }else{
+  // Silueta cenital estilizada de transporte aerodeslizador (Devilfish) respetando m.rot y dimensiones reales w x h
+  const rot=m.rot?90:0,w0=m.rot?s.h:s.w,h0=m.rot?s.w:s.h;
+  const loaded=units(U.side).some(X=>X.emb);
+  const hpW=(w0*.64)*hpFrac;
+  out.push(`<g transform="translate(${x} ${y}) rotate(${rot})" pointer-events="none">`);
+  // Casco aerodinámico: proa curva a la derecha (+x), alas barridas atrás (-x)
+  out.push(`<path d="M${w0*.48} 0 C${w0*.48} ${h0*.34} ${w0*.15} ${h0*.48} ${-w0*.18} ${h0*.46} L${-w0*.48} ${h0*.49} L${-w0*.34} ${h0*.22} L${-w0*.46} ${h0*.18} L${-w0*.46} ${-h0*.18} L${-w0*.34} ${-h0*.22} L${-w0*.48} ${-h0*.49} L${-w0*.18} ${-h0*.46} C${w0*.15} ${-h0*.48} ${w0*.48} ${-h0*.34} ${w0*.48} 0 Z" fill="#0d1412" stroke="${st}" stroke-width="${sel||U.f.shock?.2:.13}"/>`);
+  out.push(`<path d="M${w0*.42} 0 C${w0*.42} ${h0*.26} ${w0*.14} ${h0*.38} ${-w0*.16} ${h0*.36} L${-w0*.38} ${h0*.38} L${-w0*.28} ${h0*.16} L${-w0*.28} ${-h0*.16} L${-w0*.38} ${-h0*.38} L${-w0*.16} ${-h0*.36} C${w0*.14} ${-h0*.38} ${w0*.42} ${-h0*.26} ${w0*.42} 0 Z" fill="${col}" fill-opacity="${sel?.28:.2}"/>`);
+  // Cañón de proa y líneas de blindaje
+  out.push(`<circle cx="${w0*.28}" cy="0" r="${h0*.11}" fill="${col}" fill-opacity=".85" stroke="#090e0c" stroke-width=".08"/>`);
+  out.push(`<line x1="${w0*.35}" y1="0" x2="${w0*.5}" y2="0" stroke="${col}" stroke-width=".18" stroke-linecap="round"/>`);
+  // Compartimento central de tropas (se ilumina si lleva escuadra embarcada)
+  out.push(`<rect x="${-w0*.18}" y="${-h0*.21}" width="${w0*.34}" height="${h0*.42}" rx=".32" fill="${loaded?col:'#141e1b'}" fill-opacity="${loaded?.35:1}" stroke="${loaded?col:'#485d55'}" stroke-width=".1"/>`);
+  if(loaded){
+   out.push(`<g transform="translate(${-w0*.01} 0) scale(.085)" style="color:#eef5f1">${ROLES.assault.g}</g>`);
+  }else{
+   out.push(`<line x1="${-w0*.12}" y1="0" x2="${w0*.1}" y2="0" stroke="#485d55" stroke-width=".09" stroke-dasharray=".22 .16"/>`);
+  }
+  // Barra de vida sobre el casco
+  out.push(`<rect x="${-w0*.32}" y="${h0*.3}" width="${w0*.64}" height=".22" rx=".1" fill="#18221e"/>`
+   +`<rect x="${-w0*.32}" y="${h0*.3}" width="${hpW.toFixed(2)}" height=".22" rx=".1" fill="${hpCol}"/>`);
+  out.push('</g>');
+  // Pill de heridas siempre derecho (legible aunque el casco rote)
+  const bx=x+s.w*.42,by=y+s.h*.38;
+  out.push(`<circle cx="${bx}" cy="${by}" r=".56" fill="#0a100e" stroke="${hpCol}" stroke-width=".1" pointer-events="none"/>`
+   +`<text x="${bx}" y="${by+.21}" font-size=".66" font-weight="700" text-anchor="middle" fill="${hpFrac<1?hpCol:'#eef5f1'}" pointer-events="none">${m.w}</text>`);
+  // Hitbox interactivo
+  out.push(`<rect class="${tok}" data-u="${U.key}" data-m="${i}" x="${x-s.w/2}" y="${y-s.h/2}" width="${s.w}" height="${s.h}" rx="1.4" fill="transparent"/>`);
+ }
+ return out.join('');
+}
+function legendPanel(){
+ if(!S.view.leg)return '';
+ const seen=new Set();
+ for(const U of units()){const D=def(U);seen.add(D.role||'line');for(const g of D.g)if(g.role)seen.add(g.role);}
+ const list=[...seen].filter(k=>ROLES[k]);
+ return `<div class="legend" aria-label="Leyenda de símbolos tácticos">${list.map(k=>{const R=ROLES[k];
+  return `<div class="leg-it">${roleBadge(k,'#eef5f1',15)}<div><b>${R.n}</b><span>${R.d}</span></div></div>`;}).join('')}</div>`;
+}
 function objStrip(){
  return `<div class="objstrip" aria-label="Control de objetivos">${S.map.obj.map((ob,i)=>{const c=objCtrl(ob),col=c.w?sideCol(c.w):'#7d9187',sel=S.view.selO===i;
   return `<button class="objpill ${sel?'sel':''}" data-act="sel-obj" data-v="${i}" title="Objetivo ${i+1}: ${pname('p1')} CO ${c.p1} · ${pname('p2')} CO ${c.p2}"><span class="dot" style="background:${col}"></span>Obj ${ob.lab?esc(ob.lab):i+1} <span class="mu">${c.p1}–${c.p2}</span>${ob.sec?' 🔒':''}</button>`;}).join('')}</div>`;
@@ -1440,12 +1545,12 @@ function mapPanel(){const v=S.view,M=S.map,H=[];
 function mapCard(){const v=S.view,B=biome();
  if(!v.show)return `<div class="mapbar" style="margin-bottom:10px"><button class="sm accent" data-act="map-show">Mostrar el mapa táctico</button></div>`;
  const mb=(m,l)=>`<button class="sm ${v.mode===m?'on':''}" data-act="map-mode" data-v="${m}">${l}</button>`;
- return `<div class="map-card"><div class="mapbar">${mb('play','Mover')}${mb('edit','Editar tablero')}${mb('measure','Regla')}
-  ${v.mode==='play'?`<button class="sm ${v.single?'on':''}" data-act="map-single" title="Alternar entre mover toda la unidad o una sola miniatura">${v.single?'1 miniatura':'Unidad entera'}</button>`:''}
-  <span style="flex:1"></span><button class="xs" data-act="cust-open" title="Cambiar terreno, rejilla, animaciones y tema">Terreno: ${B.n}</button><button class="xs" data-act="map-zoom" data-v="-1" aria-label="Alejar mapa">−</button><button class="xs" data-act="map-zoom" data-v="1" aria-label="Acercar mapa">+</button><button class="xs" data-act="map-flip" title="Girar el tablero 180°">Girar</button><button class="xs" data-act="map-show">Ocultar</button></div>
+ return `<div class="map-card"><div class="mapbar">${mb('play','Mover')}${mb('edit','Editar')}${mb('measure','Regla')}
+  ${v.mode==='play'?`<button class="sm ${v.single?'on':''}" data-act="map-single" title="Alternar entre mover toda la unidad o una sola miniatura">${v.single?'1 min.':'Unidad'}</button>`:''}
+  <span style="flex:1"></span><button class="xs ${v.leg?'on':''}" data-act="map-leg" title="Mostrar u ocultar la leyenda de símbolos tácticos">Leyenda</button><button class="xs" data-act="cust-open" title="Cambiar terreno, rejilla, animaciones y tema">${B.n}</button><button class="xs" data-act="map-zoom" data-v="-1" aria-label="Alejar mapa">−</button><button class="xs" data-act="map-zoom" data-v="1" aria-label="Acercar mapa">+</button><button class="xs" data-act="map-flip" title="Girar el tablero 180°">Girar</button><button class="xs" data-act="map-show">Ocultar</button></div>
   <div id="hud" class="hud" aria-live="polite">${hudText()}</div>
   <div class="mapwrap"><svg id="map" class="${v.mode==='measure'?'meas':''}" viewBox="-1.2 -1.0 45.8 31.6" style="width:${v.zoom*100}%" role="img" aria-label="Mapa del campo de batalla 44 por 30 pulgadas (${B.n})"><g id="ml">${drawLayer()}</g><g id="fxl" pointer-events="none">${fxLayer()}</g></svg></div>
-  ${objStrip()}</div>${mapPanel()}`;}
+  ${objStrip()}${legendPanel()}</div>${mapPanel()}`;}
 function svgPt(e){const svg=document.getElementById('map');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());return S.view.flip?{x:BW-p.x,y:BH-p.y}:{x:p.x,y:p.y};}
 function redrawMap(){const g=document.getElementById('ml');if(g)g.innerHTML=drawLayer();const h=document.getElementById('hud');if(h)h.innerHTML=hudText();}
 document.addEventListener('pointerdown',e=>{
@@ -1567,6 +1672,7 @@ const ACT={
  'w-again':()=>{const k=W.att,t=W.type;openAtk(k,t);},
  begin:()=>{snap();S.deploy=false;S.view.mode='play';S.view.sel=null;S.view.selO=null;S.view.selT=null;log(null,'Empieza la batalla. Juega primero '+pname(S.first)+'.');startTurn();window.scrollTo(0,0);},
  'map-show':()=>{S.view.show=!S.view.show;},
+ 'map-leg':()=>{S.view.leg=!S.view.leg;},
  'map-mode':b=>{S.view.mode=b.dataset.v;S.view.meas=null;if(b.dataset.v!=='edit')S.view.selT=null;},
  'map-single':()=>{S.view.single=!S.view.single;},
  'map-zoom':b=>{S.view.zoom=Math.max(1,Math.min(3,S.view.zoom+(+b.dataset.v)*.5));},
