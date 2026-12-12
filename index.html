@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pizarra de Combat Patrol · v2.5</title>
+<title>Pizarra de Combat Patrol · v2.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -442,7 +442,7 @@ const MIS={
 };
 
 /* ======================= AYUDAS & PREFERENCIAS UI ======================= */
-const VER='v2.5';
+const VER='v2.6';
 const KEY='cp-field-slate-10e-v2';
 const PREF_KEY='cp-field-slate-ui-prefs';
 const SIDES=['p1','p2'];
@@ -454,8 +454,8 @@ const PHFULL={command:'Fase de Mando',movement:'Fase de Movimiento',shooting:'Fa
 const d=n=>1+Math.floor(Math.random()*n);
 const rollX=x=>{if(typeof x==='number')return x;const m=/^D(\d)(?:\+(\d+))?$/.exec(x);return d(+m[1])+(+(m[2]||0));};
 const sv=n=>n>6?'—':n+'+';
-let S=null,undo=[],tab='turn',W=null,TS=null,CUST=false,armNew=false,alertMsg='',ruleQ='',toastTimer=null;
-let FX=[],pendingFX=null,fxId=0,fxCleanTimer=null;
+let S=null,undo=[],tab='turn',W=null,TS=null,CUST=false,INSPECT=null,armNew=false,alertMsg='',ruleQ='',toastTimer=null;
+let FX=[],pendingFX=null,fxId=0,fxCleanTimer=null,lastTap=null;
 let UI={fs:'md',biome:'tactical',grid:'6',anim:'full',fxSound:false,theme:'auspex'};
 try{const p=localStorage.getItem(PREF_KEY);if(p)UI={...UI,...JSON.parse(p)};}catch(e){}
 const applyPrefs=()=>{
@@ -1116,12 +1116,47 @@ function renderCustSheet(){
   <button class="sm" data-act="fs">Texto: ${{md:'Normal',lg:'Grande',xl:'Muy grande'}[UI.fs]}</button>
   ${S&&mapOn()?`<button class="sm accent" data-act="fx-demo">▶ Probar animación en el mapa</button>`:''}
  </div>`;
- return `<div class="sheet" role="dialog" aria-modal="true"><div class="box">${H}</div></div>`;
+ return `<div class="sheet" role="dialog" aria-modal="true" data-backdrop="1"><div class="box">${H}</div></div>`;
+}
+function renderUnitSheet(key){
+ const U=S.units[key];if(!U)return '';
+ const D=def(U),a=alive(U),v=S.view,nr=onTable(U)?nearest(U):{E:null,d:Infinity},mvd=movedBy(U),P=isAtt(U)?partner(U):null;
+ const rings=[['','Sin anillo de alcance'],...D.w.map((w,i)=>w.r?['w'+i,w.n+' ('+w.r+'")']:null).filter(Boolean),['mv','Movimiento ('+moveOf(U)+'")'],['chg','Carga (12")'],['eng','Trabado (1")'],['ds','Reservas (9")']];
+ const enh=D.ch&&S.enh[U.side]?FA(U.side).enh.find(e=>e.id===S.enh[U.side]):null;
+ const embUnit=D.trans?units(U.side).find(x=>x.emb):null;
+ const rolesIn=[...new Set([D.role||'line',...D.g.map(x=>x.role).filter(Boolean)])];
+ let H=`<div class="sheet-sticky"><div class="row" style="justify-content:space-between;align-items:flex-start">
+  <div class="row" style="gap:10px">${emblem(U.side,36)}<div><div class="row" style="gap:4px">${roleBadge(D.role||'line',sideCol(U.side),16)}<h2 class="${U.side}-c" style="margin:0">${def(U).n}</h2></div>
+  <div class="small mu">${esc(pname(U.side))} · ${FA(U.side).name} · <b>${a.length}/${U.models.length}</b> miniatura${U.models.length===1?'':'s'}</div></div></div>
+  <div class="row">${P?`<button class="xs" data-act="inspect" data-k="${P.key}">Ver ${def(P).n}</button>`:''}<button class="sm" data-act="w-close">Cerrar (Esc)</button></div></div></div>`;
+ H+=statsHtml(U);
+ H+=`<div class="step" style="border-top:0;padding-top:4px"><h3 style="margin-top:0">Heridas y estado</h3>${pipsHtml(U)}
+  <div class="row" style="margin-top:6px">${[['shock','Acobardada'],['oc1','+1 CO'],['res','En reserva']].map(([k,l])=>`<button class="xs ${(k==='res'?U.res:U.f[k])?'on':''}" data-act="flag" data-k="${U.key}" data-v="${k}">${l}</button>`).join('')}</div>
+  ${embUnit?`<p class="small" style="margin-top:8px"><b>Transporte ocupado:</b> lleva dentro a <b class="${U.side}-c">${def(embUnit).n}</b> (${alive(embUnit).length} min.).</p>`:''}
+  ${onTable(U)?`<p class="small" style="margin-top:8px">${nr.E?`Enemigo más cercano: <b>${uname(nr.E)}</b> a <b>${f1(nr.d)}"</b>${nr.d<=1?' — <span style="color:var(--red)">trabada</span>':''}`:'No hay enemigos en la mesa.'}${mvd>=.05?` · movido <b>${f1(mvd)}"</b> esta fase`:''}</p>
+  <div class="row" style="margin-top:8px">
+   ${D.w.some(w=>w.r)?`<button class="sm pri" data-act="atk" data-k="${U.key}" data-v="R">Disparar</button>`:''}
+   <button class="sm" data-act="atk" data-k="${U.key}" data-v="M">Combatir</button>
+   ${mvd>=.05?`<button class="sm" data-act="u-resetmv" data-k="${U.key}">Deshacer mov.</button>`:''}
+   ${U.id==='fish'?`<button class="sm" data-act="u-rot" data-k="${U.key}">Girar casco</button>`:''}
+   <button class="sm" data-act="u-reform" data-k="${U.key}">Ordenar formación</button>
+  </div>
+  <label class="small" style="display:block;margin-top:10px">Mostrar anillo de alcance en el mapa<br><select data-ch="ring" style="width:100%;margin-top:4px">${rings.map(([k,l])=>`<option value="${k}" ${v.ring===k?'selected':''}>${l}</option>`).join('')}</select></label>`:'<p class="small mu">Esta unidad no está desplegada en el mapa.</p>'}</div>`;
+ H+=`<div class="step"><h3>Armas</h3>${wtable(D)}</div>`;
+ H+=`<div class="step"><h3>Habilidades y reglas</h3>
+  ${D.ab.map(x=>`<p class="small"><b>${x.n}:</b> ${x.t}</p>`).join('')}
+  ${enh?`<p class="small"><b>Mejora · ${enh.n}:</b> ${enh.t}</p>`:''}
+  ${U.id==='cloud'?`<p class="small mu">Salvación invulnerable 4+ otorgada por su mejora.</p>`:''}
+  ${FA(U.side).rules.map(x=>`<p class="small"><b>${x.n}:</b> ${x.t}</p>`).join('')}
+  <div class="row" style="margin-top:8px">${rolesIn.map(rk=>`<span class="chip">${ROLES[rk]?ROLES[rk].n:rk}</span>`).join('')}</div>
+  <p class="small mu" style="margin-top:6px"><b>Palabras clave:</b> ${D.kw}</p></div>`;
+ return `<div class="sheet" role="dialog" aria-modal="true" data-backdrop="1"><div class="box">${H}</div></div>`;
 }
 function renderSheet(){
  const el=document.getElementById('sheet');
- if(alertMsg){el.innerHTML=`<div class="sheet" role="alertdialog" aria-modal="true"><div class="box"><p>${esc(alertMsg)}</p><button class="pri" data-act="w-close">Vale</button></div></div>`;return;}
+ if(alertMsg){el.innerHTML=`<div class="sheet" role="alertdialog" aria-modal="true" data-backdrop="1"><div class="box"><p>${esc(alertMsg)}</p><button class="pri" data-act="w-close">Vale</button></div></div>`;return;}
  if(CUST){el.innerHTML=renderCustSheet();return;}
+ if(INSPECT&&S){el.innerHTML=renderUnitSheet(INSPECT);return;}
  if(TS&&S){el.innerHTML=renderTankSheet();return;}
  if(!W||!S){el.innerHTML='';return;}
  const A=S.units[W.att],DA=def(A),ws=wpnList(A,W.type),tg=targets(A);
@@ -1381,7 +1416,7 @@ function hudText(){const v=S.view;
  const U=v.sel&&S.units[v.sel];
  if(U&&onTable(U)){const mv=movedBy(U),L=moveLim(U),over=mv>L.l+0.05,nr=nearest(U);
   return `<b class="${U.side}-c">${def(U).n}</b> · movido <b style="color:${over?'var(--red)':'inherit'}">${f1(mv)}"</b>${L.l===Infinity?'':' / '+f1(L.l)+'"'} <span class="mu">(${L.t})</span>${over?' <b style="color:var(--red)">— ¡demasiado!</b>':''}${nr.E?` · enemigo a <b>${f1(nr.d)}"</b>`:''}`;}
- return {play:'Arrastra una miniatura para mover su unidad · toca una unidad o un objetivo para ver detalles.',edit:'Arrastra escenografía y objetivos para copiar tu mesa · toca cualquiera para ajustarlo.',measure:'Arrastra de un punto a otro del mapa para medir en pulgadas.'}[v.mode];}
+ return {play:'Arrastra para mover · toca para seleccionar · doble clic en una unidad para abrir su ficha completa.',edit:'Arrastra escenografía y objetivos para copiar tu mesa · toca cualquiera para ajustarlo.',measure:'Arrastra de un punto a otro del mapa para medir en pulgadas.'}[v.mode];}
 function drawLayer(){
  const M=S.map,v=S.view,f=v.flip,B=biome(),o=[];
  const P=(x,y)=>f?[BW-x,BH-y]:[x,y];const R=(x,y,w,h)=>f?[BW-x-w,BH-y-h,w,h]:[x,y,w,h];
@@ -1533,7 +1568,7 @@ function mapPanel(){const v=S.view,M=S.map,H=[];
   ${statsHtml(U)}${pipsHtml(U)}
   ${onTable(U)?`<p class="small">${nr.E?`Enemigo más cercano: <b>${uname(nr.E)}</b> a <b>${f1(nr.d)}"</b>${nr.d<=1?' — <span style="color:var(--red)">trabada</span>':''}`:'No hay enemigos en la mesa.'}</p>
   <div class="row"><label class="small" style="flex:1">Alcance visual <select data-ch="ring" style="width:100%">${rings.map(([k,l])=>`<option value="${k}" ${v.ring===k?'selected':''}>${l}</option>`).join('')}</select></label></div>`:'<p class="small mu">No está en la mesa.</p>'}
-  <div class="row" style="margin-top:8px">${onTable(U)&&D.w.some(w=>w.r)?`<button class="sm pri" data-act="atk" data-k="${U.key}" data-v="R">Disparar</button>`:''}${onTable(U)?`<button class="sm" data-act="atk" data-k="${U.key}" data-v="M">Combatir</button>`:''}
+  <div class="row" style="margin-top:8px"><button class="sm accent" data-act="inspect" data-k="${U.key}">Ficha completa</button>${onTable(U)&&D.w.some(w=>w.r)?`<button class="sm pri" data-act="atk" data-k="${U.key}" data-v="R">Disparar</button>`:''}${onTable(U)?`<button class="sm" data-act="atk" data-k="${U.key}" data-v="M">Combatir</button>`:''}
   ${mvd>=.05?`<button class="sm" data-act="u-resetmv" data-k="${U.key}" title="Devolver esta unidad a donde empezó la fase">Deshacer mov.</button>`:''}
   ${U.id==='fish'&&onTable(U)?`<button class="sm" data-act="u-rot" data-k="${U.key}">Girar</button>`:''}
   ${onTable(U)?`<button class="sm" data-act="u-reform" data-k="${U.key}">Ordenar formación</button>`:''}</div></div>`);}
@@ -1576,21 +1611,32 @@ document.addEventListener('pointermove',e=>{if(!DR||!S||!document.getElementById
 function endDrag(cancel){if(!DR||!S)return;const v=S.view,D_=DR;DR=null;
  if(D_.pan||(cancel&&!D_.moved)){return;}
  if(D_.k==='meas'){save();render();return;}
- if(!D_.moved){if(D_.k==='unit'||D_.k==='tapu'){v.sel=D_.key;v.selO=null;v.selT=null;v.meas=null;}else if(D_.k==='obj'){v.selO=D_.i;v.selT=null;v.sel=null;}else if(D_.k==='ter'){v.selT=D_.i;v.selO=null;v.sel=null;}else{v.sel=null;v.selO=null;v.selT=null;v.meas=null;}}
- else if(D_.k==='unit'){const U=S.units[D_.key];if(!S.deploy&&phase()==='movement'&&U.side===active()&&!U.f.mv&&movedBy(U)>.05)for(const X of both(U))X.f.mv='normal';}
+ if(!D_.moved){
+  if(D_.k==='unit'||D_.k==='tapu'){
+   v.sel=D_.key;v.selO=null;v.selT=null;v.meas=null;
+   const now=Date.now();
+   if(lastTap&&lastTap.key===D_.key&&(now-lastTap.t)<=400){lastTap=null;W=null;TS=null;CUST=false;INSPECT=D_.key;}
+   else lastTap={key:D_.key,t:now};
+  }else if(D_.k==='obj'){lastTap=null;v.selO=D_.i;v.selT=null;v.sel=null;}
+  else if(D_.k==='ter'){lastTap=null;v.selT=D_.i;v.selO=null;v.sel=null;}
+  else{lastTap=null;v.sel=null;v.selO=null;v.selT=null;v.meas=null;}
+ }
+ else if(D_.k==='unit'){lastTap=null;const U=S.units[D_.key];if(!S.deploy&&phase()==='movement'&&U.side===active()&&!U.f.mv&&movedBy(U)>.05)for(const X of both(U))X.f.mv='normal';}
+ else lastTap=null;
  save();render();}
 document.addEventListener('pointerup',()=>endDrag(false));
 document.addEventListener('pointercancel',()=>endDrag(true));
 
 /* ======================= EVENTOS ======================= */
 const both=U=>{const P=isAtt(U)?partner(U):null;return P?[U,P]:[U];};
-function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());W=null;TS=null;save();toast('Acción deshecha');render();}
+function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());W=null;TS=null;INSPECT=null;save();toast('Acción deshecha');render();}
 const ACT={
- tab:b=>{tab=b.dataset.v;W=null;TS=null;CUST=false;},
+ tab:b=>{tab=b.dataset.v;W=null;TS=null;CUST=false;INSPECT=null;},
  next:()=>{snap();nextPhase();window.scrollTo(0,0);},
- undo:()=>{if(undo.length){S=JSON.parse(undo.pop());W=null;TS=null;CUST=false;toast('Acción deshecha');}},
+ undo:()=>{if(undo.length){S=JSON.parse(undo.pop());W=null;TS=null;CUST=false;INSPECT=null;toast('Acción deshecha');}},
  fs:()=>{const order=['md','lg','xl'];UI.fs=order[(order.indexOf(UI.fs)+1)%order.length];applyPrefs();toast('Texto: '+{md:'Normal',lg:'Grande',xl:'Muy grande'}[UI.fs]);},
- 'cust-open':()=>{W=null;TS=null;CUST=true;},
+ 'cust-open':()=>{W=null;TS=null;INSPECT=null;CUST=true;},
+ inspect:b=>{W=null;TS=null;CUST=false;INSPECT=b.dataset.k;S.view.sel=b.dataset.k;S.view.selO=null;S.view.selT=null;},
  'ui-biome':b=>{UI.biome=b.dataset.v;applyPrefs();toast('Terreno: '+biome().n);},
  'ui-grid':b=>{UI.grid=b.dataset.v;applyPrefs();},
  'ui-anim':b=>{UI.anim=b.dataset.v;applyPrefs();toast('Animaciones: '+{full:'Completas',tactical:'Solo combate',off:'Desactivadas'}[UI.anim]);},
@@ -1606,7 +1652,7 @@ const ACT={
  teach:()=>{S.teach=!S.teach;toast(S.teach?'Modo aprendizaje activado':'Modo aprendizaje desactivado');},
  'rq-clr':()=>{ruleQ='';},
  export:()=>{if(!S)return;const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`combat-patrol-r${round()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Partida exportada');},
- newgame:()=>{if(!armNew){armNew=true;return;}armNew=false;S=null;undo=[];W=null;TS=null;CUST=false;tab='turn';try{localStorage.removeItem(KEY);}catch(e){}},
+ newgame:()=>{if(!armNew){armNew=true;return;}armNew=false;S=null;undo=[];W=null;TS=null;CUST=false;INSPECT=null;tab='turn';try{localStorage.removeItem(KEY);}catch(e){}},
  'focus-u':b=>{S.view.show=true;S.view.sel=b.dataset.k;S.view.selO=null;S.view.selT=null;S.view.meas=null;if(window.innerWidth<1040){const m=document.querySelector('.map-card');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});}},
  'sel-obj':b=>{S.view.selO=+b.dataset.v;S.view.sel=null;S.view.selT=null;S.view.meas=null;},
  mv:b=>{snap();const U=S.units[b.dataset.k],v=b.dataset.v,wasDisemb=!!U.f.disemb;
@@ -1645,7 +1691,7 @@ const ACT={
   if(pA&&pB)setTimeout(()=>{spawnFX({t:'charge',a:pA,b:pB,txt:'¡Carga!'});sfx('melee');},40);
   log(U.side,uname(U)+(b.dataset.x==='hi'?' llega con Heroic Intervention.':' carga: tiene Combate Primero.'));},
  'chg-fail':b=>{snap();const U=S.units[b.dataset.k];for(const X of both(U))X.f.charged=false;log(U.side,'La carga de '+uname(U)+' falla.');},
- 'tank-open':b=>{W=null;CUST=false;TS={veh:b.dataset.k,tgt:null,rolled:false,applied:false};},
+ 'tank-open':b=>{W=null;CUST=false;INSPECT=null;TS={veh:b.dataset.k,tgt:null,rolled:false,applied:false};},
  'tank-roll':()=>{const A=S.units[TS.veh],DA=def(A);snap();if(!useStrat(A.side,'tank')){undo.pop();return;}
   sfx('dice');TS.dice=Array.from({length:DA.T},()=>({v:d(6),re:false}));
   TS.mw=Math.min(6,TS.dice.filter(x=>x.v>=5).length);TS.rolled=true;
@@ -1653,8 +1699,8 @@ const ACT={
  'tank-apply':()=>{const Tg=S.units[TS.tgt],pt=unitCenter(Tg);snap();TS.res=dealDamage(Tg,Array(TS.mw).fill(1));TS.applied=true;
   if(pt){pendingFX={t:'blast',a:pt,r:2.8,txt:`Tank Shock −${TS.mw}HM`};spawnFX(pendingFX);sfx('boom');}
   log(S.units[TS.veh].side,`Tank Shock sobre ${uname(Tg)}: ${TS.res.lost} de daño, ${TS.res.slain} bajas.${tCount(Tg)?'':' ¡'+def(Tg).n+' destruida!'}`);},
- atk:b=>{CUST=false;openAtk(b.dataset.k,b.dataset.v);},
- 'w-close':()=>{W=null;TS=null;CUST=false;alertMsg='';if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}},
+ atk:b=>{CUST=false;INSPECT=null;openAtk(b.dataset.k,b.dataset.v);},
+ 'w-close':()=>{W=null;TS=null;CUST=false;INSPECT=null;alertMsg='';if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}},
  'w-go':()=>{const A=S.units[W.att];if(W.type==='R'&&W.obs&&!A.f.guide&&!W.o.snap){snap();A.f.guide={obs:W.obs,tgt:W.tgt};S.units[W.obs].f.observer=true;log(A.side,def(A).n+' es Guiada por '+def(S.units[W.obs]).n+' contra '+uname(S.units[W.tgt])+'.');}
   W.run={at:calc().fixed?'hit':'att'};const c=calc();if(c.fixed)W.run.att=c.total;},
  'w-fast':()=>{ACT['w-go']();sfx('dice');autoRollAll();},
@@ -1704,7 +1750,9 @@ const ACT={
   newGame();tab='turn';window.scrollTo(0,0);}
 };
 function alertBox(m){alertMsg=m;}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+document.addEventListener('click',e=>{
+ if(e.target&&e.target.dataset&&e.target.dataset.backdrop){W=null;TS=null;CUST=false;INSPECT=null;alertMsg='';render();return;}
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
  if(a!=='newgame')armNew=false;
  if(!ACT[a])return;ACT[a](b);if(S)save();render();});
 document.addEventListener('change',e=>{const t=e.target;
@@ -1743,7 +1791,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.su==='name')SU.names[t.dataset.s]=t.value;
  if(t.dataset.rq){ruleQ=t.value;render();}});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&(W||TS||CUST||alertMsg)){W=null;TS=null;CUST=false;alertMsg='';render();if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}}
+ if(e.key==='Escape'&&(W||TS||CUST||INSPECT||alertMsg)){W=null;TS=null;CUST=false;INSPECT=null;alertMsg='';render();if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&S&&undo.length){e.preventDefault();doUndo();}
 });
 render();
