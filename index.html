@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pizarra de Combat Patrol · v2.6</title>
+<title>Pizarra de Combat Patrol · v2.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -162,6 +162,11 @@ ol.steps li,ul.steps li{margin:6px 0}
 @media(min-width:960px){.rules-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .rules-grid .card{margin:0}
 .rules-grid .card.full{grid-column:1/-1}
+.rules-grid .card h2{color:var(--gold);border-bottom:1px solid color-mix(in srgb,var(--gold) 28%,var(--ln));padding-bottom:6px;margin-bottom:10px}
+.rules-grid .card h3{color:var(--ok);margin-top:14px;font-size:.96rem;text-transform:uppercase;letter-spacing:.04em}
+.rules-grid .card b,.rules-grid .card strong{color:var(--blue);font-weight:600}
+.rules-grid .card i{color:#ffe08a}
+.rules-grid .card p,.rules-grid .card li{color:#d3e0d9}
 
 /* TABLES & DETAILS */
 table{border-collapse:collapse;width:100%;font-size:.88rem}
@@ -262,6 +267,33 @@ details[open]>summary{margin-bottom:6px}
 @keyframes ambRise{0%{transform:translate(0,2px);opacity:0}20%{opacity:.75}80%{opacity:.5}100%{transform:translate(-1.5px,-8px);opacity:0}}
 @keyframes ambScan{0%{transform:translateY(0);opacity:0}10%{opacity:.45}90%{opacity:.45}100%{transform:translateY(30px);opacity:0}}
 @keyframes ambPulse{0%,100%{opacity:.18}50%{opacity:.52}}
+@keyframes combatPulse{0%,100%{stroke-opacity:.96}50%{stroke-opacity:.42}}
+@keyframes demoBar{from{width:0%}to{width:100%}}
+
+.tok-combat{animation:combatPulse 1.35s ease-in-out infinite}
+
+/* DEMO MODE THEATER */
+.sheet .box.demo-box{max-width:1240px;padding:16px 18px}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+@media(min-width:960px){.demo-grid{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr)}}
+.demo-stage{background:#080c0a;border:1px solid var(--ln2);border-radius:12px;overflow:hidden;position:relative}
+.demo-stage svg{display:block;width:100%;height:auto}
+.demo-tok{transition:transform .78s cubic-bezier(.22,.85,.32,1)}
+.demo-side{display:flex;flex-direction:column;gap:10px}
+.demo-score{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.demo-sc{padding:8px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center}
+.demo-sc.act{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,var(--bg2))}
+.demo-sc b{font-family:"Chakra Petch",Inter,sans-serif;font-size:1.1rem}
+.demo-card{background:var(--bg2);border:1px solid var(--ln);border-radius:12px;padding:13px 14px}
+.demo-card h3{margin:0 0 6px;color:var(--gold);font-size:1.12rem}
+.demo-card b{color:var(--blue)}
+.demo-badge{display:inline-flex;align-items:center;gap:6px;font-family:"Chakra Petch",Inter,sans-serif;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:99px;background:var(--pn2);border:1px solid var(--ln2);color:var(--ink);margin-bottom:6px}
+.demo-prog{height:4px;background:var(--pn2);border-radius:99px;overflow:hidden;margin-top:10px}
+.demo-prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--nec),var(--blue),var(--tau))}
+.demo-prog.play>i{animation:demoBar 6s linear forwards}
+.demo-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.demo-dots button{flex:1 1 32px;min-height:32px;padding:4px 8px;font-size:.82rem;font-family:"Chakra Petch",Inter,sans-serif}
+.demo-dots button.on{background:var(--ink);color:#0a0f0d;border-color:var(--ink);font-weight:700}
 
 :root:not([data-anim="off"]) .die{animation:diePop .26s cubic-bezier(.2,.8,.3,1.2) backwards}
 :root:not([data-anim="off"]) .die.cr{animation:diePop .28s cubic-bezier(.2,.8,.3,1.2) backwards,critGlow 1.6s ease-in-out infinite}
@@ -270,6 +302,11 @@ details[open]>summary{margin-bottom:6px}
 .fx-slash{stroke-dasharray:20;animation:fxSlash .75s ease-out forwards}
 .fx-float{animation:fxFloat 1.5s ease-out forwards}
 .fx-charge{stroke-dasharray:40;animation:fxCharge 1.05s ease-out forwards}
+.demo-stage .fx-beam{animation:fxBeam 2.2s cubic-bezier(.15,.7,.2,1) infinite}
+.demo-stage .fx-ring{animation:fxRing 2.2s ease-out infinite}
+.demo-stage .fx-slash{animation:fxSlash 1.8s ease-out infinite}
+.demo-stage .fx-float{animation:fxFloat 2.2s ease-out infinite}
+.demo-stage .fx-charge{animation:fxCharge 2.2s ease-out infinite}
 .amb-drift{animation:ambDrift var(--d,7s) linear var(--dl,0s) infinite}
 .amb-fall{animation:ambFall var(--d,6s) linear var(--dl,0s) infinite}
 .amb-rise{animation:ambRise var(--d,5s) ease-in var(--dl,0s) infinite}
@@ -442,7 +479,7 @@ const MIS={
 };
 
 /* ======================= AYUDAS & PREFERENCIAS UI ======================= */
-const VER='v2.6';
+const VER='v2.7';
 const KEY='cp-field-slate-10e-v2';
 const PREF_KEY='cp-field-slate-ui-prefs';
 const SIDES=['p1','p2'];
@@ -454,7 +491,7 @@ const PHFULL={command:'Fase de Mando',movement:'Fase de Movimiento',shooting:'Fa
 const d=n=>1+Math.floor(Math.random()*n);
 const rollX=x=>{if(typeof x==='number')return x;const m=/^D(\d)(?:\+(\d+))?$/.exec(x);return d(+m[1])+(+(m[2]||0));};
 const sv=n=>n>6?'—':n+'+';
-let S=null,undo=[],tab='turn',W=null,TS=null,CUST=false,INSPECT=null,armNew=false,alertMsg='',ruleQ='',toastTimer=null;
+let S=null,undo=[],tab='turn',W=null,TS=null,CUST=false,SETTINGS=false,INSPECT=null,DEMO=null,demoTimer=null,armNew=false,alertMsg='',ruleQ='',toastTimer=null;
 let FX=[],pendingFX=null,fxId=0,fxCleanTimer=null,lastTap=null;
 let UI={fs:'md',biome:'tactical',grid:'6',anim:'full',fxSound:false,theme:'auspex'};
 try{const p=localStorage.getItem(PREF_KEY);if(p)UI={...UI,...JSON.parse(p)};}catch(e){}
@@ -615,7 +652,7 @@ function setupFactions(){
  const ready=SU.fac.p1&&SU.fac.p2;
  return `<div class="wrap narrow"><div class="row" style="justify-content:space-between;padding-top:14px"><div><h1>Pizarra de Combat Patrol <span class="ver">${VER}</span></h1>
  <p class="mu">Sigue tu partida real turno a turno: te dice qué hacer en cada fase, qué tirar y qué resultado necesitas, y lleva el mapa, las heridas, los PM y los PV.</p></div>
- <div class="row"><button class="sm accent" data-act="cust-open">Personalizar</button><button class="sm" data-act="fs" title="Cambiar tamaño de texto">Texto: ${{md:'Normal',lg:'Grande',xl:'Muy grande'}[UI.fs]}</button><label class="sm upl">Importar partida<input type="file" accept="application/json" data-import="1"></label></div></div>
+ <div class="row"><button class="sm pri" data-act="demo-open">▶ Ver demostración</button><button class="sm accent" data-act="cust-open">Personalizar</button><button class="sm" data-act="fs" title="Cambiar tamaño de texto">Texto: ${{md:'Normal',lg:'Grande',xl:'Muy grande'}[UI.fs]}</button><label class="sm upl">Importar partida<input type="file" accept="application/json" data-import="1"></label></div></div>
  <h2 style="margin-top:14px">Paso 1 · Elegid facción</h2>
  <div class="grid2">${col('p1')}${col('p2')}</div>
  ${SU.fac.p1&&SU.fac.p1===SU.fac.p2?'<p class="small mu">Partida espejo: el Jugador 2 usa un color alternativo para distinguirlo claramente.</p>':''}
@@ -679,7 +716,7 @@ function scoreboard(){
    <div class="tools-mini">
     <button class="xs ${S.teach?'on':''}" data-act="teach" aria-pressed="${S.teach}" title="Activar o desactivar las explicaciones paso a paso">Guía</button>
     <button class="xs" data-act="cust-open" title="Terreno, animaciones, tema y sonido">Estilo</button>
-    <button class="xs" data-act="fs" title="Cambiar tamaño de texto (${fsLab})">${fsLab}</button>
+    <button class="xs" data-act="settings-open" title="Ajustes, exportar/importar, demostración y nueva partida">Ajustes</button>
     <span class="ver" title="Versión abierta">${VER}</span>
    </div>
   </div>
@@ -909,18 +946,8 @@ function renderRules(){
  for(const f of facs){const A=FAC[f];add(`${A.fname} · ${A.name}`,A.rules.map(x=>`<p><b>${x.n}:</b> ${x.t}</p>`).join('')+`<h3>Mejoras</h3>${A.enh.map(e=>`<p class="small"><b>${e.n}</b>${e.def?' (defecto)':' (opcional)'}: ${e.t}</p>`).join('')}<h3>Secundarias</h3>${A.sec.map(e=>`<p class="small"><b>${e.n}</b>${e.def?' (defecto)':' (opcional)'}: ${e.t}</p>`).join('')}<h3>Estratagemas</h3>${A.strats.map(x=>`<p class="small"><b>${x.n}</b> (${x.cp} PM): ${x.t}</p>`).join('')}`);}
  add('Estratagemas básicas',CORE.map(x=>`<p class="small"><b>${x.n}</b> (${x.cp} PM): ${x.t}</p>`).join(''));
  add('Otras misiones',Object.values(MIS).filter(m=>m!==M).map(m=>`<p class="small"><b>${m.d} · ${m.n}</b>: ${m.rule} ${m.prim}</p>`).join(''));
- const tools=`<div class="card full"><div class="card-h"><h2>Ajustes y gestión de partida</h2><span class="ver">Versión ${VER}</span></div>
-  <p class="small mu">Atajos de teclado: <b>Esc</b> cierra ventanas emergentes · <b>Ctrl+Z</b> deshace la última acción. La partida se guarda automáticamente en este navegador.</p>
-  <div class="row" style="margin-top:8px">
-   <button class="sm accent" data-act="cust-open">Personalizar terreno y animaciones</button>
-   <button class="sm ${S.teach?'on':''}" data-act="teach">Modo aprendizaje: ${S.teach?'activado':'desactivado'}</button>
-   <button class="sm" data-act="fs">Tamaño de texto: ${{md:'Normal',lg:'Grande',xl:'Muy grande'}[UI.fs]}</button>
-   <button class="sm" data-act="export">Exportar partida (JSON)</button>
-   <label class="sm upl">Importar partida<input type="file" accept="application/json" data-import="1"></label>
-   <button class="sm danger" data-act="newgame">${armNew?'Pulsa otra vez para confirmar':'Empezar una batalla nueva'}</button>
-  </div></div>`;
  return `<div class="card tight" style="margin-bottom:14px"><div class="row"><input type="search" id="rule-q" data-rq="1" value="${esc(ruleQ)}" placeholder="Buscar regla, habilidad, estratagema o misión (ej. cobertura, lethal, overwatch...)" aria-label="Buscar en las reglas">${ruleQ?`<button class="sm" data-act="rq-clr">Limpiar</button>`:''}</div></div>
- <div class="rules-grid">${cards.join('')||'<div class="card full"><p class="mu">No hay resultados para "'+esc(ruleQ)+'".</p></div>'}${tools}</div>`;
+ <div class="rules-grid">${cards.join('')||'<div class="card full"><p class="mu">No hay resultados para "'+esc(ruleQ)+'".</p></div>'}</div>`;
 }
 function renderLog(){return `<div class="wrap narrow" style="padding:0"><div class="card log"><div class="card-h"><h2>Registro de batalla (${S.log.length})</h2><button class="sm" data-act="export">Exportar JSON</button></div>${S.log.map(e=>`<div><span class="mu small">${e.r?'R'+e.r+' · ':''}${e.p}</span><br><span class="${e.side?e.side+'-c':''}">${esc(e.msg)}</span></div>`).join('')||'<p class="mu">Todavía nada.</p>'}</div></div>`;}
 function render(){
@@ -1152,9 +1179,281 @@ function renderUnitSheet(key){
   <p class="small mu" style="margin-top:6px"><b>Palabras clave:</b> ${D.kw}</p></div>`;
  return `<div class="sheet" role="dialog" aria-modal="true" data-backdrop="1"><div class="box">${H}</div></div>`;
 }
+function renderSettingsSheet(){
+ const fsLab={md:'Normal',lg:'Grande',xl:'Muy grande'}[UI.fs];
+ const H=`<div class="row" style="justify-content:space-between"><div class="row"><h2 style="margin:0">Ajustes y gestión de partida</h2><span class="ver">${VER}</span></div><button class="sm" data-act="w-close">Cerrar (Esc)</button></div>
+ <p class="small mu">Tu partida se guarda automáticamente en este navegador (<code>localStorage</code>). Atajos: <b>Esc</b> cierra ventanas · <b>Ctrl+Z</b> deshace.</p>
+ <h3>Experiencia y visualización</h3>
+ <div class="row">
+  <button class="sm ${S&&S.teach?'on':''}" data-act="teach">Modo aprendizaje: ${S&&S.teach?'Activado':'Desactivado'}</button>
+  <button class="sm" data-act="fs">Tamaño de texto: ${fsLab}</button>
+  <button class="sm accent" data-act="cust-open">Terreno, animaciones y sonido</button>
+ </div>
+ <h3>Aprender cómo se juega</h3>
+ <div class="row">
+  <button class="sm pri" data-act="demo-open">▶ Abrir Modo Demostración (partida de prueba)</button>
+  <span class="small mu">No borra ni modifica tu partida actual.</span>
+ </div>
+ <h3>Guardar, cargar o reiniciar</h3>
+ <div class="row">
+  ${S?`<button class="sm" data-act="export">Exportar partida (JSON)</button>`:''}
+  <label class="sm upl">Importar partida (JSON)<input type="file" accept="application/json" data-import="1"></label>
+  ${S?`<button class="sm danger" data-act="newgame">${armNew?'Pulsa otra vez para confirmar reinicio':'Empezar una batalla nueva'}</button>`:''}
+ </div>`;
+ return `<div class="sheet" role="dialog" aria-modal="true" data-backdrop="1"><div class="box">${H}</div></div>`;
+}
+
+/* ======================= MODO DEMOSTRACIÓN (PARTIDA DE PRUEBA ANIMADA) ======================= */
+const DEMO_SCENES=[
+ {r:0,ph:'Despliegue',side:null,title:'1 · Despliegue y Misión (Clash of Patrols)',
+  cp:{p1:0,p2:0},vp:{p1:0,p2:0},
+  txt:'Dos Combat Patrols se enfrentan en un tablero de <b>44" × 30"</b> con <b>5 marcadores de objetivo</b>. <b>Necrones</b> (abajo, verde) y <b>T\'au</b> (arriba, ámbar) despliegan dentro de sus zonas. Cada peana muestra su <b>rol táctico</b>: Líder (corona), Línea (chevrón), Asalto (doble chevrón), Melé (espadas), Artillería (trípode) y Transporte.',
+  tip:'En la app real puedes arrastrar cualquier unidad y hacer doble clic en ella para abrir su ficha completa.',
+  obj:[{x:22,y:15,c:null},{x:9,y:15,c:null},{x:35,y:15,c:null},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:25,y:25.5,r:.79,w:6,mw:6,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:25.5,r:.9,w:10,mw:10,ab:'WAR ×10'},
+   {id:'skr',s:'p1',role:'melee',x:10,y:24.5,r:.98,w:3,mw:3,ab:'SKR ×3'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:25.5,r:1.77,w:12,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:30,y:5.5,r:.98,w:8,mw:8,ab:'CLD'},
+   {id:'pth',s:'p2',role:'recon',x:10.5,y:6.5,r:.85,w:10,mw:10,ab:'PTH ×10'},
+   {id:'fish',s:'p2',role:'transport',x:22,y:5.2,w0:7,h0:4.2,w:13,mw:13,loaded:1,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:22,y:5.2,r:.8,w:10,mw:10,hide:1,ab:'BRE'}
+  ]},
+ {r:1,ph:'Fase de Mando',side:'p1',title:'2 · Ronda 1 · Fase de Mando',
+  cp:{p1:1,p2:1},vp:{p1:0,p2:0},
+  txt:'Al empezar cada turno, <b>ambos jugadores ganan +1 PM</b> (Puntos de Mando) para Estratagemas. En esta fase también se hacen los chequeos de <b>Acobardamiento (2D6 ≥ L)</b> de las unidades por debajo de media fuerza y se activan habilidades de Mando.',
+  tip:'En Ronda 1 aún no se puntúa la misión principal: es el momento de posicionarse y asegurar objetivos.',
+  fx:[{t:'warp',a:{x:25,y:25.5},r:3.2,txt:'+1 PM ambos'}],sfx:'heal',
+  obj:[{x:22,y:15,c:null},{x:9,y:15,c:null},{x:35,y:15,c:null},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:25,y:25.5,r:.79,w:6,mw:6,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:25.5,r:.9,w:10,mw:10,ab:'WAR ×10'},
+   {id:'skr',s:'p1',role:'melee',x:10,y:24.5,r:.98,w:3,mw:3,ab:'SKR ×3'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:25.5,r:1.77,w:12,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:30,y:5.5,r:.98,w:8,mw:8,ab:'CLD'},
+   {id:'pth',s:'p2',role:'recon',x:10.5,y:6.5,r:.85,w:10,mw:10,ab:'PTH ×10'},
+   {id:'fish',s:'p2',role:'transport',x:22,y:5.2,w0:7,h0:4.2,w:13,mw:13,loaded:1,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:22,y:5.2,r:.8,w:10,mw:10,hide:1,ab:'BRE'}
+  ]},
+ {r:1,ph:'Fase de Movimiento',side:'p1',title:'3 · Movimiento y control de objetivos',
+  cp:{p1:1,p2:1},vp:{p1:0,p2:0},
+  txt:'Los <b>Necron Warriors + Overlord</b> mueven al centro (Objetivo 1) y los <b>Skorpekh Destroyers</b> avanzan hacia el Objetivo 2. Fíjate en el <b>aro dorado exterior</b> que se enciende en sus peanas al entrar a <b>≤ 3"</b> de un objetivo. El <b>Doomstalker</b> se queda quieto para ganar <b>[PESADA +1]</b>.',
+  tip:'En el mapa real verás en vivo cuántas pulgadas ha movido cada unidad respecto a su límite.',
+  trails:[[21.5,25.5,21.5,17.3],[25,25.5,24.4,17.3],[10,24.5,9.6,17.2]],
+  obj:[{x:22,y:15,c:'p1'},{x:9,y:15,c:'p1'},{x:35,y:15,c:null},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:24.4,y:18.0,r:.79,w:6,mw:6,onObj:1,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:18.0,r:.9,w:10,mw:10,onObj:1,ab:'WAR ×10'},
+   {id:'skr',s:'p1',role:'melee',x:10.0,y:17.8,r:.98,w:3,mw:3,onObj:1,ab:'SKR ×3'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:25.5,r:1.77,w:12,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:30,y:5.5,r:.98,w:8,mw:8,ab:'CLD'},
+   {id:'pth',s:'p2',role:'recon',x:10.5,y:11.5,r:.85,w:10,mw:10,ab:'PTH ×10'},
+   {id:'fish',s:'p2',role:'transport',x:22,y:5.2,w0:7,h0:4.2,w:13,mw:13,loaded:1,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:22,y:5.2,r:.8,w:10,mw:10,hide:1,ab:'BRE'}
+  ]},
+ {r:1,ph:'Fase de Disparo',side:'p2',title:'4 · Turno T\'au · For the Greater Good',
+  cp:{p1:1,p2:1},vp:{p1:0,p2:0},
+  txt:'El <b>Devilfish</b> avanza y desembarca al <b>Breacher Team</b> frente al Objetivo 1. Los <b>Pathfinders</b> (Markerlight) actúan como <b>Observadores</b>: los Breachers disparan sus <i>Pulse blasters</i> con <b>+1 HP</b> e <b>Ignoran Cobertura</b>, repitiendo para herir por <i>Breach and Clear</i>.',
+  tip:'La ventana de ataque calcula cada tirada paso a paso y funciona con tus dados físicos o virtuales.',
+  dice:{label:'Breachers · Impactar (2+) y Herir (3+)',vals:[{v:6,c:'cr'},{v:5,c:'ok'},{v:5,c:'ok'},{v:4,c:'ok'},{v:3,c:'ok'},{v:1,c:''}]},
+  spot:{a:{x:10.5,y:11.5},b:{x:21.5,y:18.0}},
+  fx:[{t:'shot',a:{x:21.5,y:11.6},b:{x:21.5,y:18.0},col:'#ffb84d',txt:'−3H · 3 bajas'}],sfx:'laser',
+  obj:[{x:22,y:15,c:'p2'},{x:9,y:15,c:'p1'},{x:35,y:15,c:null},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:24.4,y:18.0,r:.79,w:6,mw:6,onObj:1,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:18.0,r:.9,w:7,mw:10,onObj:1,ab:'WAR ×7'},
+   {id:'skr',s:'p1',role:'melee',x:10.0,y:17.8,r:.98,w:3,mw:3,onObj:1,ab:'SKR ×3'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:25.5,r:1.77,w:12,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:30,y:10.5,r:.98,w:8,mw:8,ab:'CLD'},
+   {id:'pth',s:'p2',role:'recon',x:10.5,y:11.5,r:.85,w:10,mw:10,ab:'PTH ×10'},
+   {id:'fish',s:'p2',role:'transport',x:29.5,y:6.5,w0:7,h0:4.2,w:13,mw:13,loaded:0,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:21.5,y:11.6,r:.85,w:10,mw:10,onObj:1,ab:'BRE ×10'}
+  ]},
+ {r:2,ph:'Fase de Mando',side:'p1',title:'5 · Ronda 2 · Reanimation y Puntuación',
+  cp:{p1:2,p2:2},vp:{p1:10,p2:0},
+  txt:'Al final de su Fase de Mando, los Necrones activan <b>Reanimation Protocols (1D3)</b>: 2 Warriors destruidos vuelven a levantarse en el centro. Además puntúan <b>+10 PV</b> por controlar 2 objetivos y los Warriors (Línea de batalla) <b>aseguran el Objetivo 1 (🔒)</b>.',
+  tip:'Un objetivo asegurado sigue siendo tuyo aunque muevas la unidad, hasta que el rival lo reclame.',
+  dice:{label:'Reanimation Protocols (1D3 → 2 heridas)',vals:[{v:4,c:'ok'}]},
+  fx:[{t:'heal',a:{x:21.5,y:18.0},r:3.1,txt:'+2 H Reanimadas'}],sfx:'heal',
+  obj:[{x:22,y:15,c:'p1',sec:'p1'},{x:9,y:15,c:'p1'},{x:35,y:15,c:null},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:24.4,y:18.0,r:.79,w:6,mw:6,onObj:1,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:18.0,r:.9,w:9,mw:10,onObj:1,ab:'WAR ×9'},
+   {id:'skr',s:'p1',role:'melee',x:10.0,y:17.8,r:.98,w:3,mw:3,onObj:1,ab:'SKR ×3'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:25.5,r:1.77,w:12,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:30,y:10.5,r:.98,w:8,mw:8,ab:'CLD'},
+   {id:'pth',s:'p2',role:'recon',x:10.5,y:11.5,r:.85,w:10,mw:10,ab:'PTH ×10'},
+   {id:'fish',s:'p2',role:'transport',x:29.5,y:6.5,w0:7,h0:4.2,w:13,mw:13,loaded:0,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:21.5,y:11.6,r:.85,w:10,mw:10,onObj:1,ab:'BRE ×10'}
+  ]},
+ {r:2,ph:'Fase de Disparo',side:'p1',title:'6 · Fuego Pesado · Canoptek Doomstalker',
+  cp:{p1:2,p2:2},vp:{p1:10,p2:0},
+  txt:'Como el <b>Canoptek Doomstalker</b> no se movió, su <i>Doomsday Blaster</i> mejora a <b>HP 3+ ([PESADA])</b> y suma ataques extra por <b>[ÁREA]</b> contra los 10 Breachers. Su rayo de F14 FP−3 barre el objetivo central.',
+  tip:'Los ataques con [ÁREA] no pueden disparar a enemigos trabados en combate con tus tropas.',
+  dice:{label:'Doomsday Blaster · Impactar 3+ y Herir 2+',vals:[{v:6,c:'cr'},{v:5,c:'ok'},{v:4,c:'ok'},{v:3,c:'ok'},{v:2,c:''}]},
+  fx:[{t:'shot',a:{x:34,y:25.5},b:{x:21.5,y:11.6},col:'#47e07c',heavy:1,blast:1,txt:'¡ÁREA · 4 bajas!'}],sfx:'boom',
+  obj:[{x:22,y:15,c:'p1',sec:'p1'},{x:9,y:15,c:'p1'},{x:35,y:15,c:null},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:24.4,y:18.0,r:.79,w:6,mw:6,onObj:1,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:18.0,r:.9,w:9,mw:10,onObj:1,ab:'WAR ×9'},
+   {id:'skr',s:'p1',role:'melee',x:10.0,y:17.8,r:.98,w:3,mw:3,onObj:1,ab:'SKR ×3'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:25.5,r:1.77,w:12,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:30,y:10.5,r:.98,w:8,mw:8,ab:'CLD'},
+   {id:'pth',s:'p2',role:'recon',x:10.5,y:11.5,r:.85,w:10,mw:10,ab:'PTH ×10'},
+   {id:'fish',s:'p2',role:'transport',x:29.5,y:6.5,w0:7,h0:4.2,w:13,mw:13,loaded:0,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:21.5,y:11.6,r:.85,w:6,mw:10,onObj:1,ab:'BRE ×6'}
+  ]},
+ {r:2,ph:'Carga y Combate',side:'p1',title:'7 · Carga y Combate Cuerpo a Cuerpo',
+  cp:{p1:2,p2:2},vp:{p1:10,p2:0},
+  txt:'Los <b>Skorpekh Destroyers</b> cargan (2D6) sobre los Pathfinders junto al Objetivo 2, ganando <b>Combate Primero</b>. Al quedar a ≤ 1" se enciende el <b>aro rojo pulsante de combate</b> (doble aro dorado + rojo por luchar en un objetivo). Activan su <b>Plasmacyte</b> para causar <b>[HERIDAS DEVASTADORAS]</b> con cada 6 al herir.',
+  tip:'En combate alternáis unidades empezando por quien NO está en su turno.',
+  dice:{label:'Skorpekh · Herir 2+ (6 = Devastadora sin salvación)',vals:[{v:6,c:'cr'},{v:6,c:'cr'},{v:5,c:'ok'},{v:4,c:'ok'},{v:3,c:'ok'}]},
+  fx:[{t:'charge',a:{x:10.0,y:17.8},b:{x:8.8,y:13.0},txt:'¡Carga!'},{t:'melee',b:{x:10.9,y:11.7},col:'#47e07c',txt:'−6H · 5 bajas'}],sfx:'melee',
+  obj:[{x:22,y:15,c:'p1',sec:'p1'},{x:9,y:15,c:'p1'},{x:35,y:15,c:null},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:24.4,y:18.0,r:.79,w:6,mw:6,onObj:1,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:18.0,r:.9,w:9,mw:10,onObj:1,ab:'WAR ×9'},
+   {id:'skr',s:'p1',role:'melee',x:8.8,y:13.0,r:.98,w:3,mw:3,onObj:1,inCbt:1,ab:'SKR ×3'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:25.5,r:1.77,w:12,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:30,y:10.5,r:.98,w:8,mw:8,ab:'CLD'},
+   {id:'pth',s:'p2',role:'recon',x:10.9,y:11.7,r:.85,w:5,mw:10,inCbt:1,ab:'PTH ×5'},
+   {id:'fish',s:'p2',role:'transport',x:29.5,y:6.5,w0:7,h0:4.2,w:13,mw:13,loaded:0,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:21.5,y:11.6,r:.85,w:6,mw:10,onObj:1,ab:'BRE ×6'}
+  ]},
+ {r:5,ph:'Fin de la batalla',side:null,title:'8 · Secundarias, 5 Rondas y ¡a jugar!',
+  cp:{p1:3,p2:2},vp:{p1:44,p2:38},
+  txt:'Al final de cada turno puntuáis vuestra <b>Misión Secundaria</b> (como <i>Reclaim and Dominate</i> o <i>Surprise Attack</i>). Tras <b>5 rondas completas</b>, se suman los +10 PV por ejército pintado y la pizarra declara al vencedor.',
+  tip:'Recuerda: puedes deshacer cualquier error con Ctrl+Z y activar/desactivar el Modo Aprendizaje desde el botón "Guía".',
+  fx:[{t:'heal',a:{x:22,y:15},r:4.5,txt:'¡Listo para jugar!'}],sfx:'heal',
+  obj:[{x:22,y:15,c:'p1',sec:'p1'},{x:9,y:15,c:'p1'},{x:35,y:15,c:'p2'},{x:22,y:4.5,c:'p2'},{x:22,y:25.5,c:'p1'}],
+  tok:[
+   {id:'ovl',s:'p1',role:'leader',x:24.4,y:17.3,r:.79,w:5,mw:6,onObj:1,ab:'OVL'},
+   {id:'war',s:'p1',role:'line',x:21.5,y:16.5,r:.9,w:6,mw:10,onObj:1,ab:'WAR ×6'},
+   {id:'skr',s:'p1',role:'melee',x:10.5,y:6.2,r:.98,w:2,mw:3,ab:'SKR ×2'},
+   {id:'doom',s:'p1',role:'walker',x:34,y:24.5,r:1.77,w:8,mw:12,ab:'DOOM'},
+   {id:'cld',s:'p2',role:'suit_leader',x:35,y:14.2,r:.98,w:6,mw:8,onObj:1,ab:'CLD'},
+   {id:'fish',s:'p2',role:'transport',x:29.5,y:7.5,w0:7,h0:4.2,w:9,mw:13,loaded:0,ab:'FISH'},
+   {id:'bre',s:'p2',role:'assault',x:21.5,y:11.8,r:.85,w:4,mw:10,onObj:1,ab:'BRE ×4'}
+  ]}
+];
+function demoSchedule(){
+ clearTimeout(demoTimer);
+ if(DEMO&&DEMO.play){
+  demoTimer=setTimeout(()=>{
+   if(!DEMO||!DEMO.play)return;
+   if(DEMO.step<DEMO_SCENES.length-1){DEMO.step++;DEMO.tick++;const sc=DEMO_SCENES[DEMO.step];if(sc.sfx)sfx(sc.sfx);render();demoSchedule();}
+   else{DEMO.play=false;render();}
+  },6000);
+ }
+}
+function demoClose(){clearTimeout(demoTimer);DEMO=null;}
+function demoBoardSvg(sc){
+ const B=biome(),o=[];
+ o.push(B.svg());
+ // Zonas de despliegue
+ o.push(`<rect x="0" y="0" width="${BW}" height="8" fill="#f2a43c" fill-opacity=".11" stroke="#f2a43c" stroke-opacity=".5" stroke-width=".09" stroke-dasharray=".5 .3"/>`);
+ o.push(`<rect x="0" y="${BH-8}" width="${BW}" height="8" fill="#47e07c" fill-opacity=".11" stroke="#47e07c" stroke-opacity=".5" stroke-width=".09" stroke-dasharray=".5 .3"/>`);
+ // Rejilla 6"
+ for(let x=6;x<BW;x+=6)o.push(`<line x1="${x}" y1="0" x2="${x}" y2="${BH}" stroke="${B.grid}" stroke-opacity="${B.gridOp}" stroke-width=".05"/>`);
+ for(let y=6;y<BH;y+=6)o.push(`<line x1="0" y1="${y}" x2="${BW}" y2="${y}" stroke="${B.grid}" stroke-opacity="${B.gridOp}" stroke-width=".05"/>`);
+ // Escenografía de muestra
+ const ter=[{x:13,y:9,w:5.5,h:3.6,t:'dense'},{x:25.5,y:17.5,w:5.5,h:3.6,t:'dense'},{x:2.5,y:10.5,w:4.5,h:3.6,t:'dense'},{x:37,y:16,w:4.5,h:3.6,t:'dense'},{x:27.5,y:10.5,w:4.5,h:2.2,t:'light'},{x:12,y:17.5,w:4.5,h:2.2,t:'light'}];
+ for(const t of ter){const T_=terInfo(t.t);o.push(`<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx=".3" fill="${T_.f}" fill-opacity=".82" stroke="${T_.s}" stroke-width=".09"/>`
+  +`<text x="${t.x+t.w/2}" y="${t.y+t.h/2+.25}" font-size=".66" font-weight="600" text-anchor="middle" fill="#eef4f0" fill-opacity=".75">${T_.n}</text>`);}
+ // Objetivos
+ sc.obj.forEach((ob,i)=>{const col=ob.c==='p1'?'#47e07c':ob.c==='p2'?'#f2a43c':'#cfd6d2';
+  o.push(`<circle cx="${ob.x}" cy="${ob.y}" r="3.79" fill="${col}" fill-opacity="${ob.c?.12:.04}" stroke="${col}" stroke-opacity=".75" stroke-width=".09" stroke-dasharray=".38 .25"/>`
+   +`<circle cx="${ob.x}" cy="${ob.y}" r=".8" fill="#ebd06b" stroke="#3b3214" stroke-width=".1"/>`
+   +`<text x="${ob.x}" y="${ob.y+.32}" font-size=".92" font-weight="700" text-anchor="middle" fill="#1b1606">${i+1}</text>`
+   +(ob.sec?`<text x="${ob.x}" y="${ob.y+1.7}" font-size=".65" font-weight="700" text-anchor="middle" fill="#eef5f1" stroke="#080c0a" stroke-width=".16" paint-order="stroke">🔒</text>`:''));});
+ // Estelas de movimiento o línea de Markerlight
+ if(sc.trails)for(const [a,b,c,dd] of sc.trails)o.push(`<line x1="${a}" y1="${b}" x2="${c}" y2="${dd}" stroke="#fff" stroke-opacity=".48" stroke-width=".12" stroke-dasharray=".4 .25"/><circle cx="${a}" cy="${b}" r=".28" fill="#fff" fill-opacity=".45"/>`);
+ if(sc.spot)o.push(`<line x1="${sc.spot.a.x}" y1="${sc.spot.a.y}" x2="${sc.spot.b.x}" y2="${sc.spot.b.y}" stroke="#7ec8ff" stroke-opacity=".8" stroke-width=".14" stroke-dasharray=".5 .3"/><text x="${(sc.spot.a.x+sc.spot.b.x)/2}" y="${(sc.spot.a.y+sc.spot.b.y)/2-.5}" font-size=".78" font-weight="700" text-anchor="middle" fill="#7ec8ff" stroke="#080c0a" stroke-width=".18" paint-order="stroke">Markerlight (+1 HP)</text>`);
+ // Miniaturas tácticas
+ for(const tk of sc.tok){if(tk.hide)continue;
+  const col=tk.s==='p1'?'#47e07c':'#f2a43c',R=ROLES[tk.role]||ROLES.line,hp=tk.w/tk.mw,hpCol=hp<1?'#ffd452':col;
+  if(tk.r){
+   const r=tk.r;
+   if(tk.onObj)o.push(`<circle cx="${tk.x}" cy="${tk.y}" r="${r+.2}" fill="none" stroke="#ffd452" stroke-width=".15"/>`);
+   if(tk.inCbt)o.push(`<circle cx="${tk.x}" cy="${tk.y}" r="${r+(tk.onObj?.38:.22)}" fill="none" stroke="#ff483b" stroke-width=".18" class="tok-combat"/>`);
+   o.push(`<circle cx="${tk.x}" cy="${tk.y}" r="${r}" fill="#0a100e" stroke="${hpCol}" stroke-width=".12"/>`
+    +`<circle cx="${tk.x}" cy="${tk.y}" r="${r*.88}" fill="${col}" fill-opacity=".2"/>`
+    +`<g transform="translate(${tk.x} ${tk.y}) scale(${(r/12.8).toFixed(4)})" style="color:${col}">${R.g}</g>`
+    +`<text x="${tk.x}" y="${tk.y-r-.42}" font-size=".78" font-weight="700" text-anchor="middle" fill="${col}" stroke="#080c0a" stroke-width=".2" paint-order="stroke">${tk.ab}</text>`);
+  }else{
+   const w0=tk.w0,h0=tk.h0;
+   const hull=`M${w0*.48} 0 C${w0*.48} ${h0*.34} ${w0*.15} ${h0*.48} ${-w0*.18} ${h0*.46} L${-w0*.48} ${h0*.49} L${-w0*.34} ${h0*.22} L${-w0*.46} ${h0*.18} L${-w0*.46} ${-h0*.18} L${-w0*.34} ${-h0*.22} L${-w0*.48} ${-h0*.49} L${-w0*.18} ${-h0*.46} C${w0*.15} ${-h0*.48} ${w0*.48} ${-h0*.34} ${w0*.48} 0 Z`;
+   o.push(`<g transform="translate(${tk.x} ${tk.y})"><path d="${hull}" fill="#0d1412" stroke="${col}" stroke-width=".14"/><path d="${hull}" fill="${col}" fill-opacity=".2" transform="scale(.86)"/>`
+    +`<rect x="${-w0*.16}" y="${-h0*.2}" width="${w0*.32}" height="${h0*.4}" rx=".3" fill="${tk.loaded?col:'#141e1b'}" fill-opacity="${tk.loaded?.4:1}" stroke="${tk.loaded?col:'#485d55'}" stroke-width=".1"/>`
+    +(tk.loaded?`<g transform="scale(.08)" style="color:#eef5f1">${ROLES.assault.g}</g>`:'')+`</g>`
+    +`<text x="${tk.x}" y="${tk.y-h0/2-.42}" font-size=".78" font-weight="700" text-anchor="middle" fill="${col}" stroke="#080c0a" stroke-width=".2" paint-order="stroke">${tk.ab}</text>`);
+  }
+ }
+ // Efectos de la escena
+ if(sc.fx&&UI.anim!=='off'){
+  for(const x of sc.fx){
+   if(x.t==='shot'){
+    const w=x.heavy?.36:.22;
+    (x.heavy?[0]:[-.35,0,.35]).forEach((of,i)=>{
+     o.push(`<line pathLength="100" x1="${x.a.x}" y1="${x.a.y}" x2="${x.b.x+of}" y2="${x.b.y+of*.5}" stroke="${x.col}" stroke-width="${w}" stroke-linecap="round" class="fx-beam" style="animation-delay:${i*75}ms"/>`
+      +`<line pathLength="100" x1="${x.a.x}" y1="${x.a.y}" x2="${x.b.x+of}" y2="${x.b.y+of*.5}" stroke="#fff" stroke-width="${w*.35}" stroke-linecap="round" class="fx-beam" style="animation-delay:${i*75}ms"/>`);});
+    o.push(`<circle cx="${x.b.x}" cy="${x.b.y}" r="${x.blast?3.3:1.7}" fill="${x.col}" fill-opacity=".28" stroke="${x.col}" stroke-width=".18" class="fx-ring"/>`
+     +`<text x="${x.b.x}" y="${x.b.y-1.3}" font-size="1.15" font-weight="700" text-anchor="middle" fill="#fff" stroke="#080c0a" stroke-width=".26" paint-order="stroke" class="fx-float">${esc(x.txt)}</text>`);
+   }
+   if(x.t==='melee'){
+    o.push(`<path pathLength="20" d="M${x.b.x-1.4} ${x.b.y-1.2} Q${x.b.x} ${x.b.y-.3} ${x.b.x+1.4} ${x.b.y+1.2}" fill="none" stroke="${x.col}" stroke-width=".32" stroke-linecap="round" class="fx-slash"/>`
+     +`<path pathLength="20" d="M${x.b.x+1.4} ${x.b.y-1.2} Q${x.b.x} ${x.b.y+.3} ${x.b.x-1.4} ${x.b.y+1.2}" fill="none" stroke="#fff" stroke-width=".24" stroke-linecap="round" class="fx-slash" style="animation-delay:90ms"/>`
+     +`<text x="${x.b.x}" y="${x.b.y-1.4}" font-size="1.15" font-weight="700" text-anchor="middle" fill="#fff" stroke="#080c0a" stroke-width=".26" paint-order="stroke" class="fx-float">${esc(x.txt)}</text>`);
+   }
+   if(x.t==='heal'||x.t==='warp'){
+    const col=x.t==='heal'?'#47e07c':'#7ec8ff';
+    o.push(`<circle cx="${x.a.x}" cy="${x.a.y}" r="${x.r}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width=".22" class="fx-ring"/>`
+     +`<text x="${x.a.x}" y="${x.a.y-1.3}" font-size="1.15" font-weight="700" text-anchor="middle" fill="${col}" stroke="#080c0a" stroke-width=".24" paint-order="stroke" class="fx-float">${esc(x.txt)}</text>`);
+   }
+   if(x.t==='charge'){
+    o.push(`<line pathLength="40" x1="${x.a.x}" y1="${x.a.y}" x2="${x.b.x}" y2="${x.b.y}" stroke="#ffd452" stroke-width=".32" stroke-linecap="round" class="fx-charge"/>`);
+   }
+  }
+ }
+ o.push(ambLayer());
+ return `<svg viewBox="-.5 -.5 45 31" role="img" aria-label="Tablero de demostración: ${esc(sc.title)}">${o.join('')}</svg>`;
+}
+function renderDemoSheet(){
+ const i=DEMO.step,sc=DEMO_SCENES[i],n=DEMO_SCENES.length;
+ const H=`<div class="row" style="justify-content:space-between"><div class="row"><h2 style="margin:0">Modo Demostración · Partida de prueba</h2><span class="chip blue">${i+1} / ${n}</span></div><button class="sm" data-act="w-close">Cerrar (Esc)</button></div>
+ <div class="demo-grid">
+  <div>
+   <div class="demo-stage">${demoBoardSvg(sc)}</div>
+   <div class="demo-prog ${DEMO.play?'play':''}" data-tick="${DEMO.tick}"><i style="width:${DEMO.play?'100%':(((i+1)/n)*100).toFixed(1)+'%'}"></i></div>
+   <div class="demo-dots" aria-label="Escenas de demostración">${DEMO_SCENES.map((x,k)=>`<button class="${k===i?'on':''}" data-act="demo-go" data-v="${k}" title="${esc(x.title)}">${k+1}</button>`).join('')}</div>
+  </div>
+  <div class="demo-side">
+   <div class="demo-score">
+    <div class="demo-sc ${sc.side==='p1'?'act':''}" style="--sc:#47e07c"><span class="row" style="gap:6px">${emblem(null,24,'nec',null)}<span style="color:#47e07c"><b>Necrones</b></span></span><span><b>${sc.cp.p1}</b><span class="mu small"> PM</span> · <b>${sc.vp.p1}</b><span class="mu small"> PV</span></span></div>
+    <div class="demo-sc ${sc.side==='p2'?'act':''}" style="--sc:#f2a43c"><span class="row" style="gap:6px">${emblem(null,24,'tau',null)}<span style="color:#f2a43c"><b>T'au</b></span></span><span><b>${sc.cp.p2}</b><span class="mu small"> PM</span> · <b>${sc.vp.p2}</b><span class="mu small"> PV</span></span></div>
+   </div>
+   <div class="demo-card">
+    <span class="demo-badge">${sc.r?'Ronda '+sc.r+' · ':''}${sc.ph}</span>
+    <h3>${sc.title}</h3>
+    <p class="small">${sc.txt}</p>
+    ${sc.dice?`<div style="margin-top:10px"><div class="small mu">${sc.dice.label}</div><div class="dice">${sc.dice.vals.map((d_,k)=>`<span class="die ${d_.c}" style="animation-delay:${k*55}ms">${d_.v}</span>`).join('')}</div></div>`:''}
+    <p class="small mu" style="margin-top:10px;border-top:1px solid var(--ln);padding-top:8px">💡 ${sc.tip}</p>
+   </div>
+   <div class="row" style="margin-top:auto">
+    <button class="sm" data-act="demo-prev" ${i===0?'disabled':''}>← Anterior</button>
+    <button class="sm ${DEMO.play?'on':'accent'}" data-act="demo-play" style="flex:1">${DEMO.play?'⏸ Pausar':'▶ Reproducir'}</button>
+    ${i<n-1?`<button class="sm pri" data-act="demo-next">Siguiente →</button>`:`<button class="sm pri" data-act="w-close">¡Entendido, a jugar!</button>`}
+   </div>
+  </div>
+ </div>`;
+ return `<div class="sheet" role="dialog" aria-modal="true" data-backdrop="1"><div class="box demo-box">${H}</div></div>`;
+}
 function renderSheet(){
  const el=document.getElementById('sheet');
  if(alertMsg){el.innerHTML=`<div class="sheet" role="alertdialog" aria-modal="true" data-backdrop="1"><div class="box"><p>${esc(alertMsg)}</p><button class="pri" data-act="w-close">Vale</button></div></div>`;return;}
+ if(DEMO){el.innerHTML=renderDemoSheet();return;}
+ if(SETTINGS){el.innerHTML=renderSettingsSheet();return;}
  if(CUST){el.innerHTML=renderCustSheet();return;}
  if(INSPECT&&S){el.innerHTML=renderUnitSheet(INSPECT);return;}
  if(TS&&S){el.innerHTML=renderTankSheet();return;}
@@ -1457,9 +1756,9 @@ function drawLayer(){
    o.push(`<line x1="${a}" y1="${b}" x2="${c}" y2="${dd}" stroke="#fff" stroke-opacity=".42" stroke-width=".08" stroke-dasharray=".3 .2" pointer-events="none"/><circle cx="${a}" cy="${b}" r=".22" fill="#fff" fill-opacity=".35" pointer-events="none"/>`);
    if(dm>ld){ld=dm;lx=(a+c)/2;ly=(b+dd)/2;}}
   if(ld>=.4&&v.sel===U.key)o.push(`<text x="${lx}" y="${ly-.3}" font-size=".75" font-weight="700" text-anchor="middle" fill="#eef5f1" stroke="#0a0f0d" stroke-width=".18" paint-order="stroke" pointer-events="none">${f1(ld)}"</text>`);}
- for(const U of units()){if(!onTable(U))continue;const col=sideCol(U.side),sel=v.sel===U.key,tok=v.mode==='play'?'tok':'',pts=[];
+ for(const U of units()){if(!onTable(U))continue;const col=sideCol(U.side),sel=v.sel===U.key,tok=v.mode==='play'?'tok':'',inCbt=engaged(U),pts=[];
   U.models.forEach((m,i)=>{if(m.w<=0||m.x==null)return;const s=shape(U,m),[x,y]=P(s.x,s.y),[ex,ey]=ext(s);pts.push([x,y-ey]);
-   o.push(drawModelToken(U,m,i,x,y,s,col,sel,tok));});
+   o.push(drawModelToken(U,m,i,x,y,s,col,sel,tok,inCbt));});
   if(pts.length){const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,ty=Math.min(...pts.map(p=>p[1]))-.42;
    o.push(`<text x="${cx}" y="${ty}" font-size=".88" font-weight="700" text-anchor="middle" fill="${sel?'#fff':col}" stroke="#090e0c" stroke-width=".22" paint-order="stroke" pointer-events="none">${BASE[U.id].ab}</text>`);}}
  if(v.meas){const [a,b]=P(v.meas.a.x,v.meas.a.y),[c,dd]=P(v.meas.b.x,v.meas.b.y);const dist=Math.hypot(v.meas.b.x-v.meas.a.x,v.meas.b.y-v.meas.a.y);
@@ -1467,14 +1766,18 @@ function drawLayer(){
    +`<text x="${(a+c)/2}" y="${(b+dd)/2-.45}" font-size="1.15" font-weight="700" text-anchor="middle" fill="#7ec8ff" stroke="#090e0c" stroke-width=".22" paint-order="stroke">${f1(dist)}"</text>`);}
  o.push(ambLayer());
  return o.join('');}
-function drawModelToken(U,m,i,x,y,s,col,sel,tok){
+function drawModelToken(U,m,i,x,y,s,col,sel,tok,inCbt){
  const D=def(U),mw=maxW(U,m),role=modelRole(U,m),R=ROLES[role]||ROLES.line;
- const st=U.f.shock?'#ff6357':sel?'#ffffff':col;
+ const onObj=!U.f.shock&&S.map.obj.some(ob=>gap({x:ob.x,y:ob.y,r:.79},s)<=3);
+ const st=U.f.shock?'#ff5da2':sel?'#ffffff':col;
  const hpFrac=m.w/mw;
  const hpCol=(D.dmg&&m.w<=D.dmg)?'#ff6357':hpFrac<1?'#ffd452':col;
  const out=[];
  if(s.r!==undefined){
   const r=s.r,isLead=role==='leader'||role==='suit_leader';
+  // Circunferencias exteriores diferenciales: objetivo (dorado) y combate (rojo pulsante)
+  if(onObj)out.push(`<circle cx="${x}" cy="${y}" r="${r+.17}" fill="none" stroke="#ffd452" stroke-opacity=".95" stroke-width=".13" pointer-events="none"/>`);
+  if(inCbt)out.push(`<circle cx="${x}" cy="${y}" r="${r+(onObj?.33:.19)}" fill="none" stroke="#ff483b" stroke-width=".16" class="tok-combat" pointer-events="none"/>`);
   // Peana real: fondo oscuro táctico + tinte de facción + borde nítido
   out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#0a100e" pointer-events="none"/>`);
   out.push(`<circle cx="${x}" cy="${y}" r="${r*.9}" fill="${col}" fill-opacity="${sel?.28:.18}" pointer-events="none"/>`);
@@ -1484,9 +1787,9 @@ function drawModelToken(U,m,i,x,y,s,col,sel,tok){
   if(mw>1){
    const rr=r-.06,circ=2*Math.PI*rr;
    out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#1e2a25" stroke-width="${Math.max(.12,r*.12)}" pointer-events="none"/>`);
-   out.push(`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${U.f.shock?'#ff6357':sel?'#ffffff':hpCol}" stroke-width="${Math.max(.12,r*.11)}" stroke-dasharray="${(circ*hpFrac).toFixed(3)} ${circ.toFixed(3)}" transform="rotate(-90 ${x} ${y})" pointer-events="none"/>`);
+   out.push(`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${U.f.shock?'#ff5da2':sel?'#ffffff':hpCol}" stroke-width="${Math.max(.12,r*.11)}" stroke-dasharray="${(circ*hpFrac).toFixed(3)} ${circ.toFixed(3)}" transform="rotate(-90 ${x} ${y})" pointer-events="none"/>`);
   }else{
-   out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${st}" stroke-width="${sel||U.f.shock?.16:.1}" pointer-events="none"/>`);
+   out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${st}" stroke-width="${sel||U.f.shock?.16:.1}" ${U.f.shock?'stroke-dasharray=".22 .14"':''} pointer-events="none"/>`);
   }
   // Insignia táctica semántica centrada dentro de la peana
   const sc=r/13.2;
@@ -1508,9 +1811,12 @@ function drawModelToken(U,m,i,x,y,s,col,sel,tok){
   const rot=m.rot?90:0,w0=m.rot?s.h:s.w,h0=m.rot?s.w:s.h;
   const loaded=units(U.side).some(X=>X.emb);
   const hpW=(w0*.64)*hpFrac;
+  const hull=`M${w0*.48} 0 C${w0*.48} ${h0*.34} ${w0*.15} ${h0*.48} ${-w0*.18} ${h0*.46} L${-w0*.48} ${h0*.49} L${-w0*.34} ${h0*.22} L${-w0*.46} ${h0*.18} L${-w0*.46} ${-h0*.18} L${-w0*.34} ${-h0*.22} L${-w0*.48} ${-h0*.49} L${-w0*.18} ${-h0*.46} C${w0*.15} ${-h0*.48} ${w0*.48} ${-h0*.34} ${w0*.48} 0 Z`;
   out.push(`<g transform="translate(${x} ${y}) rotate(${rot})" pointer-events="none">`);
+  if(inCbt)out.push(`<path d="${hull}" fill="none" stroke="#ff483b" stroke-width="${onObj?.68:.44}" class="tok-combat"/>`);
+  if(onObj)out.push(`<path d="${hull}" fill="none" stroke="#ffd452" stroke-opacity=".95" stroke-width=".36"/>`);
   // Casco aerodinámico: proa curva a la derecha (+x), alas barridas atrás (-x)
-  out.push(`<path d="M${w0*.48} 0 C${w0*.48} ${h0*.34} ${w0*.15} ${h0*.48} ${-w0*.18} ${h0*.46} L${-w0*.48} ${h0*.49} L${-w0*.34} ${h0*.22} L${-w0*.46} ${h0*.18} L${-w0*.46} ${-h0*.18} L${-w0*.34} ${-h0*.22} L${-w0*.48} ${-h0*.49} L${-w0*.18} ${-h0*.46} C${w0*.15} ${-h0*.48} ${w0*.48} ${-h0*.34} ${w0*.48} 0 Z" fill="#0d1412" stroke="${st}" stroke-width="${sel||U.f.shock?.2:.13}"/>`);
+  out.push(`<path d="${hull}" fill="#0d1412" stroke="${st}" stroke-width="${sel||U.f.shock?.2:.13}"/>`);
   out.push(`<path d="M${w0*.42} 0 C${w0*.42} ${h0*.26} ${w0*.14} ${h0*.38} ${-w0*.16} ${h0*.36} L${-w0*.38} ${h0*.38} L${-w0*.28} ${h0*.16} L${-w0*.28} ${-h0*.16} L${-w0*.38} ${-h0*.38} L${-w0*.16} ${-h0*.36} C${w0*.14} ${-h0*.38} ${w0*.42} ${-h0*.26} ${w0*.42} 0 Z" fill="${col}" fill-opacity="${sel?.28:.2}"/>`);
   // Cañón de proa y líneas de blindaje
   out.push(`<circle cx="${w0*.28}" cy="0" r="${h0*.11}" fill="${col}" fill-opacity=".85" stroke="#090e0c" stroke-width=".08"/>`);
@@ -1540,8 +1846,12 @@ function legendPanel(){
  const seen=new Set();
  for(const U of units()){const D=def(U);seen.add(D.role||'line');for(const g of D.g)if(g.role)seen.add(g.role);}
  const list=[...seen].filter(k=>ROLES[k]);
+ const ring=(c1,c2,n,d)=>`<div class="leg-it"><span style="width:22px;height:22px;border-radius:99px;flex:none;display:inline-block;background:#0a100e;border:2.5px solid ${c1};${c2?`box-shadow:0 0 0 2px ${c2}`:''}"></span><div><b>${n}</b><span>${d}</span></div></div>`;
  return `<div class="legend" aria-label="Leyenda de símbolos tácticos">${list.map(k=>{const R=ROLES[k];
-  return `<div class="leg-it">${roleBadge(k,'#eef5f1',15)}<div><b>${R.n}</b><span>${R.d}</span></div></div>`;}).join('')}</div>`;
+  return `<div class="leg-it">${roleBadge(k,'#eef5f1',15)}<div><b>${R.n}</b><span>${R.d}</span></div></div>`;}).join('')}
+  ${ring('#ffd452',null,'Aro dorado','Miniatura en objetivo (≤3")')}
+  ${ring('#ff483b',null,'Aro rojo','Unidad en combate (≤1")')}
+  ${ring('#ffd452','#ff483b','Doble aro','Combate sobre objetivo')}</div>`;
 }
 function objStrip(){
  return `<div class="objstrip" aria-label="Control de objetivos">${S.map.obj.map((ob,i)=>{const c=objCtrl(ob),col=c.w?sideCol(c.w):'#7d9187',sel=S.view.selO===i;
@@ -1629,14 +1939,20 @@ document.addEventListener('pointercancel',()=>endDrag(true));
 
 /* ======================= EVENTOS ======================= */
 const both=U=>{const P=isAtt(U)?partner(U):null;return P?[U,P]:[U];};
-function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());W=null;TS=null;INSPECT=null;save();toast('Acción deshecha');render();}
+function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());W=null;TS=null;INSPECT=null;SETTINGS=false;demoClose();save();toast('Acción deshecha');render();}
 const ACT={
- tab:b=>{tab=b.dataset.v;W=null;TS=null;CUST=false;INSPECT=null;},
+ tab:b=>{tab=b.dataset.v;W=null;TS=null;CUST=false;SETTINGS=false;INSPECT=null;demoClose();},
  next:()=>{snap();nextPhase();window.scrollTo(0,0);},
- undo:()=>{if(undo.length){S=JSON.parse(undo.pop());W=null;TS=null;CUST=false;INSPECT=null;toast('Acción deshecha');}},
+ undo:()=>{if(undo.length){S=JSON.parse(undo.pop());W=null;TS=null;CUST=false;SETTINGS=false;INSPECT=null;demoClose();toast('Acción deshecha');}},
  fs:()=>{const order=['md','lg','xl'];UI.fs=order[(order.indexOf(UI.fs)+1)%order.length];applyPrefs();toast('Texto: '+{md:'Normal',lg:'Grande',xl:'Muy grande'}[UI.fs]);},
- 'cust-open':()=>{W=null;TS=null;INSPECT=null;CUST=true;},
- inspect:b=>{W=null;TS=null;CUST=false;INSPECT=b.dataset.k;S.view.sel=b.dataset.k;S.view.selO=null;S.view.selT=null;},
+ 'cust-open':()=>{W=null;TS=null;INSPECT=null;SETTINGS=false;demoClose();CUST=true;},
+ 'settings-open':()=>{W=null;TS=null;INSPECT=null;CUST=false;demoClose();SETTINGS=true;},
+ 'demo-open':()=>{W=null;TS=null;INSPECT=null;CUST=false;SETTINGS=false;DEMO={step:0,play:true,tick:1};demoSchedule();},
+ 'demo-go':b=>{if(!DEMO)return;DEMO.step=Math.max(0,Math.min(DEMO_SCENES.length-1,+b.dataset.v));DEMO.tick++;const sc=DEMO_SCENES[DEMO.step];if(sc.sfx)sfx(sc.sfx);demoSchedule();},
+ 'demo-prev':()=>{if(!DEMO||DEMO.step<=0)return;DEMO.step--;DEMO.tick++;const sc=DEMO_SCENES[DEMO.step];if(sc.sfx)sfx(sc.sfx);demoSchedule();},
+ 'demo-next':()=>{if(!DEMO||DEMO.step>=DEMO_SCENES.length-1)return;DEMO.step++;DEMO.tick++;const sc=DEMO_SCENES[DEMO.step];if(sc.sfx)sfx(sc.sfx);demoSchedule();},
+ 'demo-play':()=>{if(!DEMO)return;DEMO.play=!DEMO.play;DEMO.tick++;if(DEMO.play&&DEMO.step>=DEMO_SCENES.length-1)DEMO.step=0;demoSchedule();},
+ inspect:b=>{W=null;TS=null;CUST=false;SETTINGS=false;demoClose();INSPECT=b.dataset.k;S.view.sel=b.dataset.k;S.view.selO=null;S.view.selT=null;},
  'ui-biome':b=>{UI.biome=b.dataset.v;applyPrefs();toast('Terreno: '+biome().n);},
  'ui-grid':b=>{UI.grid=b.dataset.v;applyPrefs();},
  'ui-anim':b=>{UI.anim=b.dataset.v;applyPrefs();toast('Animaciones: '+{full:'Completas',tactical:'Solo combate',off:'Desactivadas'}[UI.anim]);},
@@ -1652,7 +1968,7 @@ const ACT={
  teach:()=>{S.teach=!S.teach;toast(S.teach?'Modo aprendizaje activado':'Modo aprendizaje desactivado');},
  'rq-clr':()=>{ruleQ='';},
  export:()=>{if(!S)return;const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`combat-patrol-r${round()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Partida exportada');},
- newgame:()=>{if(!armNew){armNew=true;return;}armNew=false;S=null;undo=[];W=null;TS=null;CUST=false;INSPECT=null;tab='turn';try{localStorage.removeItem(KEY);}catch(e){}},
+ newgame:()=>{if(!armNew){armNew=true;return;}armNew=false;S=null;undo=[];W=null;TS=null;CUST=false;SETTINGS=false;INSPECT=null;demoClose();tab='turn';try{localStorage.removeItem(KEY);}catch(e){}},
  'focus-u':b=>{S.view.show=true;S.view.sel=b.dataset.k;S.view.selO=null;S.view.selT=null;S.view.meas=null;if(window.innerWidth<1040){const m=document.querySelector('.map-card');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});}},
  'sel-obj':b=>{S.view.selO=+b.dataset.v;S.view.sel=null;S.view.selT=null;S.view.meas=null;},
  mv:b=>{snap();const U=S.units[b.dataset.k],v=b.dataset.v,wasDisemb=!!U.f.disemb;
@@ -1700,7 +2016,7 @@ const ACT={
   if(pt){pendingFX={t:'blast',a:pt,r:2.8,txt:`Tank Shock −${TS.mw}HM`};spawnFX(pendingFX);sfx('boom');}
   log(S.units[TS.veh].side,`Tank Shock sobre ${uname(Tg)}: ${TS.res.lost} de daño, ${TS.res.slain} bajas.${tCount(Tg)?'':' ¡'+def(Tg).n+' destruida!'}`);},
  atk:b=>{CUST=false;INSPECT=null;openAtk(b.dataset.k,b.dataset.v);},
- 'w-close':()=>{W=null;TS=null;CUST=false;INSPECT=null;alertMsg='';if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}},
+ 'w-close':()=>{W=null;TS=null;CUST=false;SETTINGS=false;INSPECT=null;demoClose();alertMsg='';if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}},
  'w-go':()=>{const A=S.units[W.att];if(W.type==='R'&&W.obs&&!A.f.guide&&!W.o.snap){snap();A.f.guide={obs:W.obs,tgt:W.tgt};S.units[W.obs].f.observer=true;log(A.side,def(A).n+' es Guiada por '+def(S.units[W.obs]).n+' contra '+uname(S.units[W.tgt])+'.');}
   W.run={at:calc().fixed?'hit':'att'};const c=calc();if(c.fixed)W.run.att=c.total;},
  'w-fast':()=>{ACT['w-go']();sfx('dice');autoRollAll();},
@@ -1751,7 +2067,7 @@ const ACT={
 };
 function alertBox(m){alertMsg=m;}
 document.addEventListener('click',e=>{
- if(e.target&&e.target.dataset&&e.target.dataset.backdrop){W=null;TS=null;CUST=false;INSPECT=null;alertMsg='';render();return;}
+ if(e.target&&e.target.dataset&&e.target.dataset.backdrop){W=null;TS=null;CUST=false;SETTINGS=false;INSPECT=null;demoClose();alertMsg='';render();return;}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
  if(a!=='newgame')armNew=false;
  if(!ACT[a])return;ACT[a](b);if(S)save();render();});
@@ -1791,7 +2107,10 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.su==='name')SU.names[t.dataset.s]=t.value;
  if(t.dataset.rq){ruleQ=t.value;render();}});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&(W||TS||CUST||INSPECT||alertMsg)){W=null;TS=null;CUST=false;INSPECT=null;alertMsg='';render();if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}}
+ if(e.key==='Escape'&&(W||TS||CUST||SETTINGS||INSPECT||DEMO||alertMsg)){W=null;TS=null;CUST=false;SETTINGS=false;INSPECT=null;demoClose();alertMsg='';render();if(pendingFX){const f=pendingFX;pendingFX=null;setTimeout(()=>spawnFX(f),60);}}
+ else if(DEMO&&e.key==='ArrowRight'&&DEMO.step<DEMO_SCENES.length-1){ACT['demo-next']();render();}
+ else if(DEMO&&e.key==='ArrowLeft'&&DEMO.step>0){ACT['demo-prev']();render();}
+ else if(DEMO&&e.key===' '){e.preventDefault();ACT['demo-play']();render();}
  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&S&&undo.length){e.preventDefault();doUndo();}
 });
 render();
